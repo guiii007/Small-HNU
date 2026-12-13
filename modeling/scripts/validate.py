@@ -1,0 +1,43 @@
+"""Reopen the two editable scene files, check geometry without saving anything."""
+
+from pathlib import Path
+import bpy
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def check(name, collections):
+    source = ROOT / "modeling" / "blender" / f"{name}.blend"
+    bpy.ops.wm.open_mainfile(filepath=str(source), use_scripts=False)
+    scene = bpy.context.scene
+    if scene.camera is None or scene.camera.data.type != "ORTHO":
+        raise ValueError("Missing orthographic camera")
+    if bpy.data.libraries or bpy.utils.blend_paths(absolute=True):
+        raise ValueError("Unexpected external files")
+    checked = 0
+    for key in collections:
+        collection = bpy.data.collections[key]
+        faces = 0
+        if not collection.objects:
+            raise ValueError(f"Empty {key}")
+        for obj in collection.objects:
+            if obj.type != "MESH" or not obj.data.vertices:
+                raise ValueError(f"Invalid geometry: {obj.name}")
+            mesh = obj.data
+            if mesh.validate(verbose=True):
+                raise ValueError(f"Invalid mesh: {obj.name}")
+            if "Pigment" not in mesh.color_attributes:
+                raise ValueError(f"Missing vertex colors: {obj.name}")
+            if not obj.active_material or not obj.active_material.use_nodes:
+                raise ValueError(f"Missing material: {obj.name}")
+            mesh.calc_loop_triangles()
+            faces += len(mesh.loop_triangles)
+            checked += 1
+        print(f"{key}: {len(collection.objects)} meshes, {faces} triangles")
+    if checked != sum(obj.type == "MESH" for obj in scene.objects):
+        raise ValueError(f"Unexpected mesh in {name}")
+    print(f"Validated {name}.blend with {checked} editable meshes and no external files")
+
+
+for basename, pair in [("auditorium", ("Auditorium", "Garden")), ("library", ("Library", "Court"))]:
+    check(basename, pair)
