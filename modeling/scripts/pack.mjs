@@ -18,7 +18,9 @@ for (const name of names.length ? names : ['auditorium', 'garden']) {
   const target = resolve('public/models', name + '.glb')
   const doc = await io.read(source)
   await doc.transform(
-    dedup(), weld(), prune(),
+    dedup(),
+    weld(),
+    prune(),
     meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizeColor: 8 }),
   )
   await io.write(target, doc)
