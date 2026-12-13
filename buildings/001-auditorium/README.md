@@ -17,6 +17,7 @@ WGS84 外包框中点约 112.93706°E、28.18360°N，朝向约 272.3°（从真
 - [检查图](../../renders/study.webp)
 - [绘制底图](../../renders/plate.png)
 - [插画原稿](../../modeling/art)
+- [联览图块](../../src/data/campus.js)
 - [GLB · building](../../public/models/auditorium.glb)
 - [GLB · garden](../../public/models/garden.glb)
 - [GLB · motion](../../public/models/motion.glb)

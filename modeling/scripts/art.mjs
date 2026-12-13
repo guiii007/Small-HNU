@@ -2,12 +2,14 @@
 import sharp from 'sharp'
 import { mkdir, readFile } from 'node:fs/promises'
 const dirs = { '001': '001-auditorium', '002': '002-old-library' }
-const key = dirs[process.argv[2] ?? '001']
-if (!key) throw Error('Choose building 001 or 002')
-const asset = JSON.parse(await readFile('buildings/' + key + '/asset.json', 'utf8'))
-const source = asset.files['插画原稿']
+const id = process.argv[2] ?? '001'
+const key = dirs[id]
+if (!key && id !== 'campus') throw Error('Choose building 001, 002 or campus')
+const asset = key ? JSON.parse(await readFile('buildings/' + key + '/asset.json', 'utf8')) : null
+const source = asset?.files['插画原稿'] ?? 'modeling/art/campus'
+const plates = asset?.plates ?? (await import('../../src/data/campus.js')).images
 await mkdir('public/assets', { recursive: true })
-for (const [name, file] of Object.entries(asset.plates)) {
+for (const [name, file] of Object.entries(plates)) {
   const { width, height, size } = await sharp(source + '/' + name + '.png')
     .webp({ quality: 94, effort: 5, smartSubsample: true })
     .toFile('public/' + file)

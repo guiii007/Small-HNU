@@ -121,3 +121,51 @@ test('Both library compositions and study presets fit the viewport', async () =>
     }
   }
 })
+
+test('Joint paintings have separate picks, a neutral lane and all four calibrated images', async () => {
+  const site = places.campus
+  for (const [name, plate] of Object.entries(site.plates)) {
+    const tall = name === 'tall'
+    const points = tall
+      ? [
+          [455, 923],
+          [805, 580],
+          [666, 740],
+        ]
+      : [
+          [519, 528],
+          [1190, 498],
+          [837, 475],
+        ]
+    const pick = ([x, y]) => plate.regions.find((r) => inside({ x, y }, r.footprint))?.id
+    assert.deepEqual(points.map(pick), ['001', '002', undefined])
+    assert.deepEqual(
+      plate.regions.map((r) => r.id),
+      combined.map((r) => r.id),
+    )
+    for (const time of ['day', 'dusk']) {
+      const path = site.images[time + (tall ? '-tall' : '')]
+      const info = await sharp('public/' + path).metadata()
+      assert.deepEqual([info.width, info.height], plate.size)
+      assert.ok((await stat('public/' + path)).size < 1500000)
+    }
+    const sizes = tall
+      ? [
+          [320, 568],
+          [390, 844],
+          [768, 1024],
+        ]
+      : [
+          [568, 320],
+          [1366, 768],
+          [1024, 1024],
+          [2560, 1080],
+        ]
+    for (const [w, h] of sizes) {
+      const { initial: s, x, y } = artFrame(w, h, plate)
+      for (const [u, v] of plate.regions.flatMap((r) => r.footprint)) {
+        assert.ok(x + u * s > 0 && x + u * s < w && y + v * s > 0 && y + v * s < h, w + '×' + h)
+      }
+    }
+  }
+})

@@ -5,7 +5,7 @@ import { copyFile, mkdir } from 'node:fs/promises'
 const id = process.argv[2] ?? '001'
 if (id === 'campus') {
   await mkdir('renders/campus', { recursive: true })
-  for (const view of ['island', 'plan']) {
+  for (const view of ['island', 'plan', 'plate', 'portrait']) {
     await copyFile(`build/precinct-${view}.png`, `renders/campus/${view}.png`)
   }
   process.exit(0)

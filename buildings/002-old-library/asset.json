@@ -16,7 +16,7 @@
   "model": "外观与轻量版，侧翼窗列暂估",
   "artReview": "五视角已修穿檐，昼暮横竖构图已核",
   "next": "翼楼外墙、西侧低窗、连接体",
-  "integration": "独立插画与沙盘、两楼三维联览",
+  "integration": "单栋与联览均支持插画、三维",
   "files": {
     "模型源文件": "modeling/blender/library.blend",
     "建筑": "modeling/components/library.py",
@@ -24,7 +24,8 @@
     "景观": "modeling/components/grounds.py",
     "检查图": "renders/002-old-library/study.webp",
     "绘制底图": "renders/002-old-library/plate.png",
-    "插画原稿": "modeling/art/002-old-library"
+    "插画原稿": "modeling/art/002-old-library",
+    "联览图块": "src/data/campus.js"
   },
   "models": {
     "building": "models/library.glb",

@@ -31,6 +31,10 @@ const shots = new Set([
   'campus',
   'campus-phone',
   'campus-dusk',
+  'map',
+  'map-phone',
+  'map-dusk',
+  'map-phone-dusk',
 ])
 await mkdir('test-results', { recursive: true })
 if (save) await mkdir('renders/web', { recursive: true })
@@ -83,6 +87,16 @@ const painted = async (key, site = '001') => {
     { key, site },
   )
   await page.evaluate(() => document.fonts.ready)
+}
+async function tapPainting(u, v) {
+  const pin = await $('#painting > div:last-child').evaluate(
+    (el, { u, v }) => {
+      const b = el.getBoundingClientRect()
+      return [b.x + (b.width * u) / el.offsetWidth, b.y + (b.height * v) / el.offsetHeight]
+    },
+    { u, v },
+  )
+  await page.touchscreen.tap(...pin)
 }
 async function choose(id) {
   await click('#places')
@@ -331,7 +345,7 @@ try {
   await click('#marker')
   await story('001')
   await click('#details .close')
-  await click('#other-marker')
+  await click('#marker-002')
   await story('002')
   await click('[data-view=side]')
   await visibleModel('002')
@@ -341,6 +355,37 @@ try {
   await visibleModel('001')
   await click('#art')
   await painted('day-tall')
+  await choose('campus')
+  await painted('day-tall', 'campus')
+  await capture('map-phone')
+  await tapPainting(455, 923)
+  await story('001')
+  await click('#details .close')
+  await tapPainting(805, 580)
+  await story('002')
+  await click('#details .close')
+  await tapPainting(666, 740)
+  assert.equal(await $('dialog[open]').count(), 0, 'the lane between buildings must not open a story')
+  await click('#time')
+  await painted('dusk-tall', 'campus')
+  await capture('map-phone-dusk')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await painted('dusk', 'campus')
+  const duskSite = await capture('map-dusk')
+  await tapPainting(519, 528)
+  await story('001')
+  await click('#details .close')
+  await click('#time')
+  await painted('day', 'campus')
+  assert.ok(compare(duskSite, await capture('map')) > 20)
+  await click('#plus')
+  await tapPainting(1190, 498)
+  await story('002')
+  await click('#closer')
+  await painted('day', '002')
+  await pressed('#art')
+  assert.equal(await $('#marker-002').isVisible(), false)
+  console.log('PASS two-site paintings, tap coordinates, neutral lane, zoomed hit and independent visit')
   if (offline) assert.equal(loads.size, 0)
   assert.deepEqual(errors, [])
   console.log(

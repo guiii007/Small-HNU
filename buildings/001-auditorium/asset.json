@@ -16,7 +16,7 @@
   "model": "外观精模与轻量版，东端近似",
   "artReview": "多视角校核，横竖昼暮插画通过构图检查",
   "next": "东端开口、双侧窗列、檐口衔接",
-  "integration": "独立插画与沙盘、两楼三维联览",
+  "integration": "单栋与联览均支持插画、三维",
   "files": {
     "模型源文件": "modeling/blender/auditorium.blend",
     "建筑": "modeling/components/auditorium.py",
@@ -25,7 +25,8 @@
     "景观": "modeling/components/garden.py",
     "检查图": "renders/study.webp",
     "绘制底图": "renders/plate.png",
-    "插画原稿": "modeling/art"
+    "插画原稿": "modeling/art",
+    "联览图块": "src/data/campus.js"
   },
   "models": {
     "building": "models/auditorium.glb",

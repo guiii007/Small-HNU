@@ -34,46 +34,86 @@ function message(text, duration = 3400) {
 }
 
 let destination = '001'
-let lastBuilding = '001'
 let story = '001'
-const extra = byId('other-marker')
+const markers = [marker]
 const menu = byId('destinations')
 
-function position(el, id, x, y, hide) {
-  const pad = id === '002' ? 80 : 67
-  const outside =
-    x < pad ||
-    x > innerWidth - pad ||
-    y < (innerHeight <= 450 ? 54 : 74) ||
-    y > innerHeight - 76 ||
-    (y < 139 && (x < 225 || x > innerWidth - 210))
-  el.hidden = hide || outside
+// Measure on a layout change, never in the orbit/drag loop. Include the
+// actual Chinese glyphs and CSS safe areas instead of a guessed header width.
+const sizes = new Map()
+let reserved
+function resetLayout() {
+  sizes.clear()
+  reserved = undefined
+}
+function position(el, id, x, y, hide, occupied) {
+  if (!sizes.has(id)) {
+    el.hidden = false
+    sizes.set(id, [el.offsetWidth, el.offsetHeight])
+  }
+  const [w, h] = sizes.get(id)
+  // A compact screen can fit both labels if a pin points slightly
+  // farther down the same roof. Don't chase buildings off screen.
+  el.hidden = true
+  if (hide || x - w / 2 < 4 || x + w / 2 > innerWidth - 4 || y < 30) return
+  let box
+  for (const offset of [0, 12, 24, 36, 44]) {
+    const top = y + offset - h
+    const bottom = y + offset + 6
+    if (top < 5 || bottom > innerHeight - 6) continue
+    const left = x - w / 2,
+      right = x + w / 2
+    if (
+      occupied.some(
+        (r) => right + 6 > r.left && left - 6 < r.right && bottom + 5 > r.top && top - 5 < r.bottom,
+      )
+    )
+      continue
+    box = { left, right, top, bottom }
+    y += offset
+    break
+  }
+  if (!box) return
+  el.hidden = false
+  occupied.push(box)
   el.style.left = x + 'px'
   el.style.top = y + 'px'
 }
 function frameFor(mode) {
-  return (x, y, atMax, atMin, view, secondary) => {
+  return (pins, atMax, atMin, view) => {
     if (app.dataset.mode !== mode) return
     byId('plus').disabled = atMax
     byId('minus').disabled = atMin
     const study = Boolean(view && view !== 'home')
-    position(marker, secondary ? '001' : destination, x, y, study)
-    if (secondary) {
-      const overlaps = !marker.hidden && Math.abs(x - secondary.x) < 160 && Math.abs(y - secondary.y) < 72
-      position(extra, secondary.id, secondary.x, secondary.y, overlaps || study)
-    } else extra.hidden = true
+    reserved ??= [...app.querySelectorAll('.brand,.tools,footer,#places,.modes,.camera')].map((el) =>
+      el.getBoundingClientRect(),
+    )
+    const occupied = [...reserved]
+    pins.forEach(({ id, x, y }, index) => {
+      if (!markers[index]) {
+        const clone = marker.cloneNode(true)
+        clone.id = 'marker-' + id
+        markers.at(-1).after(clone)
+        markers.push(clone)
+      }
+      const el = markers[index]
+      if (el.dataset.site !== id) {
+        el.dataset.site = id
+        el.querySelector('.label').textContent = places[id].name
+        el.setAttribute('aria-label', '查看' + places[id].name + '介绍')
+        el.onclick = () => openStory(id)
+      }
+      position(el, id, x, y, study, occupied)
+    })
+    for (let i = pins.length; i < markers.length; i++) markers[i].hidden = true
   }
 }
 
 function switchTo(mode, key) {
   const model = mode === 'model'
   destination = key
-  if (key !== 'campus') lastBuilding = key
   app.dataset.place = key
   app.dataset.mode = mode
-  const primary = key === 'campus' ? '001' : key
-  marker.querySelector('.label').textContent = places[primary].name
-  marker.setAttribute('aria-label', '查看' + places[primary].name + '介绍')
   byId('viewport').setAttribute('aria-label', places[key].name + '交互场景')
   document.title = '方寸湖大 · ' + places[key].name + ' | Small HNU'
   active = model ? world : art
@@ -82,11 +122,12 @@ function switchTo(mode, key) {
   breeze(!model, night)
   byId('art').setAttribute('aria-pressed', !model)
   byId('model').setAttribute('aria-pressed', model)
-  marker.hidden = extra.hidden = true
+  for (const pin of markers) pin.hidden = true
+  resetLayout()
   active.resize(true)
 }
 
-function showArt(key = lastBuilding) {
+function showArt(key = destination) {
   request++
   message('')
   art.select(key)
@@ -141,8 +182,16 @@ function openStory(id) {
   byId('detail-title').textContent = item.name
   byId('detail-no').textContent = story
   byId('description').textContent = item.description
-  if (destination === 'campus') lastBuilding = story
+  byId('closer').hidden = destination !== 'campus'
   details.showModal()
+}
+function visit(id) {
+  if (active === world) showModel(id)
+  else showArt(id)
+}
+byId('closer').onclick = () => {
+  details.close()
+  visit(story)
 }
 byId('places').onclick = () => {
   for (const button of menu.querySelectorAll('[data-destination]')) {
@@ -152,8 +201,7 @@ byId('places').onclick = () => {
     if (!image.hasAttribute('src')) image.src = asset('assets/' + places[id].thumbnail)
     button.onclick = () => {
       menu.close()
-      if (id === 'campus' || (active === world && destination !== 'campus')) showModel(id)
-      else showArt(id)
+      visit(id)
     }
   }
   menu.showModal()
@@ -203,8 +251,11 @@ byId('home').onclick = () => {
 byId('help').onclick = () => byId('guide').showModal()
 byId('plus').onclick = () => active.zoom(1.28)
 byId('minus').onclick = () => active.zoom(1 / 1.28)
-marker.onclick = () => openStory(destination === 'campus' ? '001' : destination)
-extra.onclick = () => openStory('002')
 gestures(byId('viewport'), () => active, openStory)
-window.addEventListener('resize', () => active.resize())
+function resize() {
+  resetLayout()
+  active.resize()
+}
+window.addEventListener('resize', resize)
+document.fonts.ready.then(resize)
 switchTo('art', '001')

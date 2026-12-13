@@ -274,7 +274,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
       const offset = (lift * Math.sin(el) * width) / span
       return { id: plot.id, x: ((pin.x + 1) * width) / 2, y: ((1 - pin.y) * height) / 2 - offset }
     })
-    onFrame(pins[0].x, pins[0].y, span <= 14, span >= maxSpan, preset, pins[1])
+    onFrame(pins, span <= 14, span >= maxSpan, preset)
   }
   // Only camera changes redraw the scene. The sun's depth map is reused while orbiting.
   function draw() {

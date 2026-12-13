@@ -20,7 +20,8 @@
     "archive": "node modeling/scripts/archive.mjs",
     "registry": "node scripts/registry.mjs",
     "photos": "node scripts/photos.mjs",
-    "photos:remote": "node scripts/photos.mjs --remote"
+    "photos:remote": "node scripts/photos.mjs --remote",
+    "test:layout": "node tests/layout.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

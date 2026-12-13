@@ -16,6 +16,7 @@ WGS84 外包框中点约 112.93762°E、28.18358°N，朝向约 92.3°（从真�
 - [检查图](../../renders/002-old-library/study.webp)
 - [绘制底图](../../renders/002-old-library/plate.png)
 - [插画原稿](../../modeling/art/002-old-library)
+- [联览图块](../../src/data/campus.js)
 - [GLB · building](../../public/models/library.glb)
 - [GLB · garden](../../public/models/court.glb)
 - [GLB · motion](../../public/models/library-motion.glb)

@@ -80,7 +80,7 @@ def pose(scene, view, width, views=VIEWS):
     a, e = math.radians(a), math.radians(e)
     target = Vector((0, 0, z))
     offset = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-    if view not in ("plate", "island"):
+    if view not in ("plate", "island", "portrait"):
         bpy.data.objects["Afternoon"].rotation_euler = (
             Vector((-0.36, 1, -1.03)).to_track_quat("-Z", "Y").to_euler()
         )

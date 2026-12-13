@@ -4,10 +4,12 @@ const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 export function gestures(el, active, openDetails) {
   const pointers = new Map()
   let tap = null
+  let pendingHit
   const point = (e) => ({ x: e.clientX, y: e.clientY })
 
   el.addEventListener('pointerdown', (e) => {
     if (e.button > 2) return
+    pendingHit = undefined
     const p = point(e)
     el.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, p)
@@ -42,14 +44,21 @@ export function gestures(el, active, openDetails) {
     if (!pointers.size) el.classList.remove('dragging')
     const p = point(e)
     if (tap && e.type === 'pointerup' && distance(tap, p) < 5) {
-      const hit = active().hit(p)
-      if (hit) openDetails(hit)
+      pendingHit = active().hit(p)
     }
     tap = null
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     el.addEventListener(name, release)
   }
+  // On a touch display the browser synthesises click after pointerup at
+  // the same coordinates. Opening earlier can send that click to the new
+  // dialog's backdrop or one of its controls and immediately close it.
+  el.addEventListener('click', () => {
+    const hit = pendingHit
+    pendingHit = undefined
+    if (hit) openDetails(hit)
+  })
   el.addEventListener('contextmenu', (e) => e.preventDefault())
   el.addEventListener(
     'wheel',

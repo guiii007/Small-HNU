@@ -5,6 +5,7 @@ import { artFrame, clamp, inside } from '../controls/map.js'
 export function painting(layer, onFrame, error) {
   let plate, frame, scale, x, y, current
   let revision = 0
+  let regions = []
   let place = places['001']
   const state = () => document.getElementById('app').dataset.time
 
@@ -19,8 +20,13 @@ export function painting(layer, onFrame, error) {
       img.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`
     }
     onFrame(
-      x + plate.marker[0] * scale,
-      y + plate.marker[1] * scale,
+      current?.dataset.site === place.id
+        ? regions.map(({ id, marker }) => ({
+            id,
+            x: x + marker[0] * scale,
+            y: y + marker[1] * scale,
+          }))
+        : [],
       scale >= frame.max - 0.001,
       scale <= frame.fit + 0.001,
     )
@@ -30,7 +36,11 @@ export function painting(layer, onFrame, error) {
     const id = ++revision
     const key = state() + (plate === place.plates.tall ? '-tall' : '')
     const file = place.images[key]
-    if (current?.dataset.file === file) return
+    if (current?.dataset.file === file) {
+      layer.removeAttribute('aria-busy')
+      return
+    }
+    layer.setAttribute('aria-busy', 'true')
     const next = document.createElement('div')
     const img = new Image()
     next.append(img)
@@ -49,6 +59,7 @@ export function painting(layer, onFrame, error) {
     next.style.width = img.naturalWidth + 'px'
     next.style.height = img.naturalHeight + 'px'
     next.style.setProperty('--edge', 'url("' + img.src + '")')
+    layer.removeAttribute('aria-busy')
     const last = current
     current = next
     layer.append(next)
@@ -71,6 +82,7 @@ export function painting(layer, onFrame, error) {
     plate = innerWidth / innerHeight < 0.96 ? place.plates.tall : place.plates.wide
     const next = artFrame(innerWidth, innerHeight, plate)
     if (plate !== previous) {
+      regions = plate.regions ?? [{ ...plate, id: place.id }]
       frame = next
       reset()
       load()
@@ -106,7 +118,8 @@ export function painting(layer, onFrame, error) {
   }
   function hit(p) {
     if (current?.dataset.site !== place.id) return false
-    return inside({ x: (p.x - x) / scale, y: (p.y - y) / scale }, plate.footprint)
+    const local = { x: (p.x - x) / scale, y: (p.y - y) / scale }
+    return regions.find((region) => inside(local, region.footprint))?.id
   }
   function select(id) {
     if (place === places[id]) return

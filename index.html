@@ -52,19 +52,6 @@
         <span class="stem"></span>
       </button>
 
-      <button
-        id="other-marker"
-        class="marker"
-        aria-label="查看老图书馆介绍"
-        aria-haspopup="dialog"
-        hidden
-      >
-        <span class="badge"
-          ><span data-icon="temple"></span><span class="label">老图书馆</span
-          ><span data-icon="right"></span
-        ></span>
-        <span class="stem"></span>
-      </button>
       <button id="places" class="surface" aria-haspopup="dialog" aria-label="选择南校区地点">
         <span data-icon="map"></span><span class="desktop-place">南校区</span><span>选地点</span
         ><span data-icon="down"></span>
@@ -101,6 +88,7 @@
       <span class="kicker">湖大建筑志 <b>·</b> <span id="detail-no">001</span></span>
       <h2 id="detail-title">大礼堂</h2>
       <p id="description"></p>
+      <button id="closer" hidden><span data-icon="plus"></span>单独看这栋</button>
       <div class="rule">三维看建筑</div>
       <div class="views">
         <button data-view="front"><span data-icon="temple"></span>看正面</button>
@@ -129,13 +117,11 @@
         </button>
         <button data-destination="campus">
           <img alt="" width="98" height="69" /><span
-            ><strong>两楼同览</strong><small>在同一座沙盘里看两栋楼</small></span
+            ><strong>两楼同览</strong><small>沿着步道，从礼堂到特藏</small></span
           ><span data-icon="right"></span>
         </button>
       </div>
-      <small class="note"
-        >单栋可切换插画和 3D。两楼同览按公开地图近似定位，地坪与道路为艺术化示意。</small
-      >
+      <small class="note">插画和 3D 都能选地点。两楼位置依据公开地图估算，地坪与道路为艺术化示意。</small>
     </dialog>
 
     <dialog id="guide" aria-labelledby="guide-title">

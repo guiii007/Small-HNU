@@ -175,3 +175,25 @@ def precinct(g, plot):
         (15, 36.1, 2.01, "247c88"),
     ]:
         walker(g, rng, x, y, a, c, "34404d")
+
+
+def site_border(g):
+    """Woods beyond the cutaway, only in the two illustrated compositions."""
+    g.select("Backdrop", "Ground")
+    g.block(0, 23, -3.14, 350, 354, 2.96, "729342")
+    g.block(0, -91, -0.18, 7.5, 84, 0.04, "ba845a")
+    g.block(-0.51, 133, -0.18, 9.47, 76, 0.04, "b98257")
+    rng = Random(1957)
+    for i in range(-20, 21):
+        for j in range(-22, 23):
+            x = 6.7 * i + rng.uniform(-2.71, 2.71)
+            y = 6.7 * j + rng.uniform(-2.69, 2.68)
+            if abs(x) < 6 or (abs(x) < 45 and abs(y) < 70):
+                continue
+            # The two projections share a forest to keep tree color/scale coherent.
+            wide = abs(0.53 * x + 0.848 * y) < 88 and abs(0.53 * y - 0.848 * x) < 113
+            tall = abs(0.94 * x + 0.342 * y) < 68 and abs(0.94 * y - 0.342 * x) < 139
+            if not (wide or tall):
+                continue
+            kind = rng.choices(list(GROVES), [31, 29, 17, 6, 4, 6, 7])[0]
+            tree(g, rng, x, y + 23, rng.uniform(7.7, 14.2), kind, detail=False)

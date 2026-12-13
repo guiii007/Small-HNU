@@ -8,10 +8,15 @@ from math import radians
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import ROOT, Studio, MotionStudio, auditorium, library, configure, pose, export_glb
-from components.grounds import precinct
+from components.grounds import precinct, site_border
 import bpy
 
-VIEWS = {"island": (58, 34, 194, 3, 1.55), "plan": (90, 90, 161, 0, 1.5)}
+VIEWS = {
+    "island": (58, 34, 194, 3, 1.55),
+    "plan": (90, 90, 161, 0, 1.5),
+    "plate": (58, 38, 158, 5.2, 1.5),
+    "portrait": (20, 47, 108, 6, 2 / 3),
+}
 
 
 def main():
@@ -41,11 +46,19 @@ def main():
             with g.frame((p["x"], p["y"], p["z"]), radians(p["yaw"])):
                 part(g)
         g.finish()
+        illustration = {"plate", "portrait"}
+        if illustration.intersection(args.views):
+            site_border(g)
+            woods = g.finish()["Backdrop"]
+        else:
+            woods = None
         bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -2.58))
         mat = bpy.data.materials.new("Table")
         mat.diffuse_color = (0.79, 0.74, 0.49, 1)
         bpy.context.object.data.materials.append(mat)
         for view in args.views:
+            if woods:
+                woods.hide_render = view not in illustration
             pose(scene, view, args.width, VIEWS)
             scene.camera.location.y += 23
             scene.render.filepath = str(out / ("precinct-" + view + ".png"))

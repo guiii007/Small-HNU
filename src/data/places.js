@@ -1,5 +1,6 @@
 import { hall, plates as hallPlates } from './auditorium.js'
 import { library, plates as libraryPlates } from './library.js'
+import { plates as campusPlates, images, plotsInArt } from './campus.js'
 import plots from './placements.json' with { type: 'json' }
 
 export const places = {
@@ -20,8 +21,11 @@ export const places = {
   campus: {
     id: 'campus',
     name: '两楼同览',
+    images,
+    plates: campusPlates,
+    alt: '同一条轴线上的大礼堂与老图书馆，步道从两楼之间经过',
     thumbnail: 'preview-campus.webp',
     assets: { garden: 'models/precinct.glb', motion: 'models/precinct-motion.glb' },
   },
 }
-export const combined = ['001', '002'].map((id) => ({ id, ...plots[id] }))
+export const combined = plotsInArt.map((id) => ({ id, ...plots[id] }))
