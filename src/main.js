@@ -76,10 +76,19 @@ async function showModel(view = 'home') {
     message('正在加载三维沙盘…', 0)
     try {
       loading ??= import('./scenes/world.js').then((module) =>
-        module.world(modelCanvas, frameFor('model'), () => {
-          showArt()
-          message('三维画面已中断，刷新页面可重试')
-        }),
+        module.world(
+          modelCanvas,
+          frameFor('model'),
+          () => {
+            if (active === world) {
+              showArt()
+              message('三维画面已中断，刷新页面可重试')
+            }
+          },
+          () => {
+            if (active === world) message('细节加载失败，暂时显示轻量模型。刷新页面可重试', 5500)
+          },
+        ),
       )
       world = await loading
     } catch (e) {

@@ -12,8 +12,19 @@ import { preview } from 'vite'
 const offline = process.argv.includes('--standalone')
 const save = process.argv.includes('--captures')
 const url = process.argv.find((arg) => arg.startsWith('--url='))?.slice(6)
-const out = save ? 'renders/web' : 'test-results'
-await mkdir(out, { recursive: true })
+const shots = new Set([
+  'desktop',
+  'dusk',
+  'story',
+  'phone',
+  'phone-dusk',
+  'model',
+  'model-west',
+  'model-dusk',
+  'model-phone',
+])
+await mkdir('test-results', { recursive: true })
+if (save) await mkdir('renders/web', { recursive: true })
 const errors = []
 const loads = new Set()
 const exe =
@@ -40,6 +51,8 @@ const $ = (selector) => page.locator(selector)
 const click = (selector) => $(selector).click()
 const pressed = async (selector) => assert.equal(await $(selector).getAttribute('aria-pressed'), 'true')
 const capture = async (name) => {
+  if (await $('#world').isVisible()) await visibleModel()
+  const out = save && shots.has(name) ? 'renders/web' : 'test-results'
   const buf = await page.screenshot({ type: 'jpeg', quality: 94, path: out + '/' + name + '.jpg' })
   const colors = await sharp(buf).resize(84, 54).removeAlpha().raw().toBuffer()
   assert.ok(Math.max(...colors) - Math.min(...colors) > 112, 'screenshot has contrast')
@@ -84,7 +97,14 @@ async function pinch() {
 async function visibleModel() {
   await pressed('#model')
   await $('#world').waitFor({ state: 'visible' })
-  await page.waitForFunction(() => document.querySelector('#world').width > 0)
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector('#world')
+      return el.width > 0 && el.dataset.quality === 'full'
+    },
+    null,
+    { timeout: 45000 },
+  )
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   )
@@ -105,7 +125,7 @@ try {
   }
   await painted('day')
   await pressed('#art')
-  assert.ok(!loads.has('garden.glb') && !loads.has('auditorium.glb'), 'GLBs must load lazily')
+  assert.ok(![...loads].some((path) => path.endsWith('.glb')), 'GLBs must load lazily')
   assert.equal(await $('#marker').evaluate((el) => getComputedStyle(el).opacity), '1')
   const home = await transform()
   const day = await capture('desktop')
@@ -166,10 +186,32 @@ try {
   const start = Date.now()
   await click('#model')
   await $('#world').waitFor({ state: 'visible', timeout: 45000 })
+  await page.waitForSelector('#world[data-quality]')
+  console.log('First model submitted to WebGL (ms, browser-specific)', Date.now() - start)
   await visibleModel()
-  console.log('First 3D view (ms, browser-specific)', Date.now() - start)
-  if (!offline) assert.ok(loads.has('garden.glb') && loads.has('auditorium.glb'))
+  console.log('Full 3D view (ms, browser-specific)', Date.now() - start)
+  if (!offline) assert.ok(['garden.glb', 'auditorium.glb', 'motion.glb'].every((path) => loads.has(path)))
   await $('#status').waitFor({ state: 'hidden' })
+  if (process.argv.includes('--perf')) {
+    await page.setViewportSize({ width: 1024, height: 680 })
+    await capture('benchmark-start')
+    const timing = await page.evaluate(async () => {
+      const start = performance.now()
+      let frames = 0
+      const quality = { motion: 0, full: 0 }
+      const canvas = document.querySelector('#world')
+      for (let i = 0; i < 24; i++) {
+        await new Promise((done) => requestAnimationFrame(done))
+        quality[canvas.dataset.quality]++
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+        frames++
+      }
+      return { quality, frameRate: (frames * 1000) / (performance.now() - start) }
+    })
+    console.log('Orbit rAF sample (not a GPU benchmark)', timing)
+    await click('#home')
+    await page.setViewportSize({ width: 1280, height: 800 })
+  }
   const initial = await capture('model')
   await drag(615, 404, 105, 48)
   const orbit = await capture('orbit')

@@ -35,6 +35,14 @@ for (const [part, url] of Object.entries(hall.assets)) {
           Math.abs(bounds.z - 61.48) < 1,
       )
       assert.ok(groups.some((g) => g.name.includes('vermilion')))
+    } else if (part === 'motion') {
+      assert.deepEqual(groups.map((obj) => obj.name).sort(), ['Auditorium', 'Garden'])
+      assert.ok(file.length < 1e6 && triangles < 60000)
+      const building = new Box3()
+        .setFromObject(scene.getObjectByName('Auditorium'), true)
+        .getSize(new Vector3())
+      assert.ok(Math.abs(building.x - 31.64) < 1 && Math.abs(building.z - 61.48) < 1)
+      assert.ok(bounds.x > 63 && bounds.z > 89)
     } else {
       assert.ok(triangles > 50000 && triangles < 300000)
       assert.ok(bounds.x > 63 && bounds.z > 89)

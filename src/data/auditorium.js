@@ -5,7 +5,7 @@ export const hall = {
   description:
     '在岳麓书院与老图书馆之间，柳士英设计的大礼堂面向书院。抬头看，门廊的四根朱柱上方，一扇圆窗嵌在层层碧瓦之间。转到长边，还能看到藏在两层屋檐之间的一排半圆窗。',
   anchor: { crs: 'WGS84', lat: 28.1836, lon: 112.93706, source: 'G49', approximate: true },
-  assets: { building: 'models/auditorium.glb', garden: 'models/garden.glb' },
+  assets: { building: 'models/auditorium.glb', garden: 'models/garden.glb', motion: 'models/motion.glb' },
 }
 
 // Hand-traced in the approved illustrations. The two layouts are composed independently.

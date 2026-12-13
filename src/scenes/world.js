@@ -49,15 +49,15 @@ function material(source, dusk) {
   return mat
 }
 
-export async function world(canvas, onFrame, onLoss) {
+export async function world(canvas, onFrame, onLoss, onReduced) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true })
   if (!gl) throw new Error('WebGL2 unavailable')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  const [building, garden] = await Promise.all(
-    [hall.assets.building, hall.assets.garden].map((url) =>
-      loader.loadAsync(asset(url)).then((g) => g.scene),
-    ),
-  )
+  const load = (url) => loader.loadAsync(asset(url)).then((g) => g.scene)
+  const preview = await load(hall.assets.motion)
+  const smallHall = preview.getObjectByName('Auditorium')
+  const smallGarden = preview.getObjectByName('Garden')
+  let building, garden
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -76,16 +76,20 @@ export async function world(canvas, onFrame, onLoss) {
   sun.shadow.bias = -0.00013
   const dusk = { value: 0 }
   const surfaces = new Map()
-  scene.add(building, garden, sky, sun)
-  scene.traverse((obj) => {
-    if (!obj.isMesh) return
-    const original = obj.material
-    if (!surfaces.has(original)) surfaces.set(original, material(original, dusk))
-    obj.material = surfaces.get(original)
-    obj.castShadow = obj.receiveShadow = true
-    obj.matrixAutoUpdate = false
-    obj.updateMatrix()
-  })
+  scene.add(sky, sun)
+  function prepare(root, detailed) {
+    scene.add(root)
+    root.traverse((obj) => {
+      if (!obj.isMesh) return
+      const original = obj.material
+      if (!surfaces.has(original)) surfaces.set(original, material(original, dusk))
+      obj.material = surfaces.get(original)
+      obj.castShadow = obj.receiveShadow = detailed
+      obj.matrixAutoUpdate = false
+      obj.updateMatrix()
+    })
+  }
+  prepare(preview, false)
 
   const contact = shadow()
   scene.add(contact)
@@ -100,11 +104,49 @@ export async function world(canvas, onFrame, onLoss) {
     height,
     maxSpan,
     frameId,
+    settle,
+    gesture = 0,
+    moving = false,
+    slow = false,
+    sampling = false,
+    shadowView,
     preset = 'home',
     modified = false
 
+  // Sample a few frames after a full redraw. Do not drop detail on devices
+  // that can keep up, or use the wall clock while a tab is in the background.
+  function sampleFrameTime() {
+    if (sampling || slow || document.hidden) return
+    sampling = true
+    const start = performance.now()
+    let frames = 0
+    function tick() {
+      if (++frames < 3) return requestAnimationFrame(tick)
+      if (!document.hidden && !canvas.hidden && performance.now() - start > 155) slow = true
+      sampling = false
+    }
+    requestAnimationFrame(tick)
+  }
+
   function render() {
     frameId = null
+    if (canvas.hidden) return
+    const quick = !building || (slow && moving)
+    if (!quick) sampleFrameTime()
+    const outside = preset === 'home'
+    preview.visible = quick
+    smallGarden.visible = outside
+    if (building) {
+      building.visible = !quick
+      garden.visible = !quick && outside
+    }
+    // Keep the detailed shadow map untouched throughout a gesture.
+    if (!quick && shadowView !== outside) {
+      shadowView = outside
+      renderer.shadowMap.needsUpdate = true
+    }
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt((quick ? 410000 : 3200000) / (width * height)))
+    if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio)
     const dx = Math.sin(az) * Math.cos(el)
     const dz = Math.cos(az) * Math.cos(el)
     camera.position.set(dx, Math.sin(el), dz).multiplyScalar(183).add(target)
@@ -116,6 +158,7 @@ export async function world(canvas, onFrame, onLoss) {
     camera.bottom = -camera.top
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
+    canvas.dataset.quality = quick ? 'motion' : 'full'
     const pin = new THREE.Vector3(0, 22, 0).project(camera)
     pin.y += (((width / height < 0.79 ? 14 : 8.2) * Math.sin(el) * width) / (height * span)) * 2
     onFrame(((pin.x + 1) * width) / 2, ((1 - pin.y) * height) / 2, span <= 14, span >= maxSpan, preset)
@@ -124,6 +167,22 @@ export async function world(canvas, onFrame, onLoss) {
   function draw() {
     if (!frameId) frameId = requestAnimationFrame(render)
   }
+  function redrawMotion() {
+    if (!slow) return draw()
+    moving = true
+    clearTimeout(settle)
+    draw()
+    // A busy GPU can delay both input and rAF past a wall-clock timeout.
+    // Confirm an idle frame before redrawing the high-detail scene.
+    const current = ++gesture
+    settle = setTimeout(() => {
+      requestAnimationFrame(() => {
+        if (gesture !== current || !moving) return
+        moving = false
+        draw()
+      })
+    }, 190)
+  }
   function lighting(night) {
     dusk.value = night ? 1 : 0
     sun.color.set(night ? 0xb6ceff : 0xffe2bc)
@@ -131,7 +190,6 @@ export async function world(canvas, onFrame, onLoss) {
     sky.color.set(night ? 0x8ebeff : 0xfffaff)
     sky.groundColor.set(night ? 0x524473 : 0xd2bda4)
     sky.intensity = night ? 1.04 : 1.83
-    renderer.shadowMap.needsUpdate = true
     draw()
   }
   function reset(name = 'home') {
@@ -142,8 +200,9 @@ export async function world(canvas, onFrame, onLoss) {
     el = pose.el
     span = pose.span
     target.set(0, pose.y, 0)
-    contact.visible = garden.visible = preset === 'home'
-    renderer.shadowMap.needsUpdate = true
+    clearTimeout(settle)
+    moving = false
+    contact.visible = preset === 'home'
     draw()
   }
   function resize() {
@@ -151,7 +210,6 @@ export async function world(canvas, onFrame, onLoss) {
     width = innerWidth
     height = innerHeight
     maxSpan = cameraPose('home', width / height).span * 1.64
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(3200000 / (width * height))))
     renderer.setSize(width, height, false)
     if (!modified || !oldWidth) reset(preset)
     else {
@@ -173,7 +231,7 @@ export async function world(canvas, onFrame, onLoss) {
       az -= (dx * 2 * Math.PI) / Math.max(width, 680)
       el = clamp(el + (dy * Math.PI) / Math.max(height, 600), radians(2), radians(89.99))
     }
-    draw()
+    redrawMotion()
   }
   function zoom(factor, origin) {
     modified = true
@@ -183,13 +241,27 @@ export async function world(canvas, onFrame, onLoss) {
       pan((origin.x - width / 2) * ratio, (origin.y - height / 2) * ratio)
     }
     span = next
-    draw()
+    if (origin || moving) redrawMotion()
+    else draw()
   }
   function hit({ x, y }) {
     pointer.set((x / width) * 2 - 1, 1 - (y / height) * 2)
     ray.setFromCamera(pointer, camera)
+    if (preview.visible) {
+      const first = ray.intersectObjects(smallGarden.visible ? [smallHall, smallGarden] : [smallHall])[0]
+      return first?.object === smallHall
+    }
     const first = ray.intersectObjects(garden.visible ? [building, garden] : [building])[0]
     return first?.object.parent === building
   }
+  Promise.all([load(hall.assets.building), load(hall.assets.garden)])
+    .then(([a, b]) => {
+      prepare(a, true)
+      prepare(b, true)
+      building = a
+      garden = b
+      draw()
+    })
+    .catch(onReduced)
   return { hit, move, zoom, reset, resize, lighting }
 }

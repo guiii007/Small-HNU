@@ -13,7 +13,7 @@ const io = new NodeIO()
 
 await mkdir('public/models', { recursive: true })
 const names = process.argv.slice(2)
-for (const name of names.length ? names : ['auditorium', 'garden']) {
+for (const name of names.length ? names : ['auditorium', 'garden', 'motion']) {
   const source = resolve('build', name + '.glb')
   const target = resolve('public/models', name + '.glb')
   const doc = await io.read(source)

@@ -1,4 +1,5 @@
 """Run with Blender in background mode. See README for supported commands."""
+
 import argparse
 import math
 from pathlib import Path
@@ -8,90 +9,109 @@ import bpy
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'modeling'))
+sys.path.insert(0, str(ROOT / "modeling"))
 from components.mesh import Studio
+from components.motion import MotionStudio
 from components.auditorium import auditorium
 from components.garden import garden, backdrop
 
 
 def configure(scene):
-    scene.render.engine = 'CYCLES'
-    scene.cycles.device = 'CPU'
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
     scene.cycles.use_denoising = False
     scene.cycles.max_bounces = 3
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 1
     scene.cycles.sample_clamp_indirect = 3.0
     scene.render.use_persistent_data = True
-    scene.render.image_settings.file_format = 'PNG'
-    scene.render.image_settings.color_mode = 'RGB'
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
     scene.render.resolution_percentage = 100
-    scene.view_settings.view_transform = 'AgX'
-    scene.view_settings.look = 'AgX - Medium High Contrast'
-    world = bpy.data.worlds.new('Lushan · skylight')
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    world = bpy.data.worlds.new("Lushan · skylight")
     world.use_nodes = True
     scene.world = world
-    bg = world.node_tree.nodes.get('Background')
-    bg.inputs['Color'].default_value = (.61,.76,1,1)
-    bg.inputs['Strength'].default_value = .88
-    lamp = bpy.data.lights.new('Afternoon', type='SUN')
-    lamp.color = (1, .83, .61)
+    bg = world.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value = (0.61, 0.76, 1, 1)
+    bg.inputs["Strength"].default_value = 0.88
+    lamp = bpy.data.lights.new("Afternoon", type="SUN")
+    lamp.color = (1, 0.83, 0.61)
     lamp.energy = 4.25
     lamp.angle = math.radians(6)
-    sun = bpy.data.objects.new('Afternoon',lamp)
+    sun = bpy.data.objects.new("Afternoon", lamp)
     scene.collection.objects.link(sun)
-    sun.rotation_euler = Vector((-.36,1,-1.03)).to_track_quat('-Z','Y').to_euler()
-    data = bpy.data.cameras.new('Orthographic')
-    data.type = 'ORTHO'
-    cam = bpy.data.objects.new('Orthographic',data)
+    sun.rotation_euler = Vector((-0.36, 1, -1.03)).to_track_quat("-Z", "Y").to_euler()
+    data = bpy.data.cameras.new("Orthographic")
+    data.type = "ORTHO"
+    cam = bpy.data.objects.new("Orthographic", data)
     scene.collection.objects.link(cam)
     scene.camera = cam
 
 
 # Azimuth from the main entrance, elevation, horizontal span, target Z, aspect.
 VIEWS = {
-    'west': (0, .05, 48, 10.6, 1.5),
-    'south': (90, 1.2, 73, 10, 1.96),
-    'east': (180, 16, 55, 8, 1.24),
-    'plan': (0, 90, 45, 0, .67),
-    'plate': (32, 27, 105, 5.85, 1.52),
-    'island': (34, 29, 128, 5, 1.46),
-    'study': (34, 25, 79, 7, 1.45),
+    "west": (0, 0.05, 48, 10.6, 1.5),
+    "south": (90, 1.2, 73, 10, 1.96),
+    "east": (180, 16, 55, 8, 1.24),
+    "plan": (0, 90, 45, 0, 0.67),
+    "plate": (32, 27, 105, 5.85, 1.52),
+    "island": (34, 29, 128, 5, 1.46),
+    "study": (34, 25, 79, 7, 1.45),
 }
 
 
 def pose(scene, view, width):
     a, e, span, z, ratio = VIEWS[view]
     a, e = math.radians(a), math.radians(e)
-    target = Vector((0,0,z))
-    offset = Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e)))
-    if view not in ('plate','island'):
-        bpy.data.objects['Afternoon'].rotation_euler = Vector((-.36,1,-1.03)).to_track_quat('-Z','Y').to_euler()
-        bpy.data.lights['Afternoon'].energy = 4.25
-        bpy.data.lights['Afternoon'].color = (1,.83,.61)
-        scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = .88
+    target = Vector((0, 0, z))
+    offset = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+    if view not in ("plate", "island"):
+        bpy.data.objects["Afternoon"].rotation_euler = (
+            Vector((-0.36, 1, -1.03)).to_track_quat("-Z", "Y").to_euler()
+        )
+        bpy.data.lights["Afternoon"].energy = 4.25
+        bpy.data.lights["Afternoon"].color = (1, 0.83, 0.61)
+        scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0.88
     else:
-        bpy.data.objects['Afternoon'].rotation_euler = Vector((.37,1,-.94)).to_track_quat('-Z','Y').to_euler()
-        bpy.data.lights['Afternoon'].energy = 5.15
-        bpy.data.lights['Afternoon'].color = (1,.776,.49)
-        scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = .8
+        bpy.data.objects["Afternoon"].rotation_euler = (
+            Vector((0.37, 1, -0.94)).to_track_quat("-Z", "Y").to_euler()
+        )
+        bpy.data.lights["Afternoon"].energy = 5.15
+        bpy.data.lights["Afternoon"].color = (1, 0.776, 0.49)
+        scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0.8
     cam = scene.camera
-    cam.location = target+offset*180
-    cam.rotation_euler = (math.pi/2-e,0,a)
-    cam.data.ortho_scale = span/min(1,ratio)
+    cam.location = target + offset * 180
+    cam.rotation_euler = (math.pi / 2 - e, 0, a)
+    cam.data.ortho_scale = span / min(1, ratio)
     scene.render.resolution_x = width
-    scene.render.resolution_y = int(round(width/ratio))
+    scene.render.resolution_y = int(round(width / ratio))
+
+
+def export_glb(col, out):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in col.objects:
+        obj.select_set(True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(out / (col.name.lower() + ".glb")),
+        use_selection=True,
+        export_format="GLB",
+        export_vertex_color="ACTIVE",
+        export_animations=False,
+        export_yup=True,
+    )
 
 
 def build():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--views', nargs='+', choices=VIEWS, default=[])
-    parser.add_argument('--width', type=int, default=1240)
-    parser.add_argument('--samples', type=int, default=10)
-    parser.add_argument('--out', type=Path, default=ROOT/'build')
-    parser.add_argument('--save', action='store_true')
-    parser.add_argument('--export', action='store_true')
-    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    parser.add_argument("--views", nargs="+", choices=VIEWS, default=[])
+    parser.add_argument("--width", type=int, default=1240)
+    parser.add_argument("--samples", type=int, default=10)
+    parser.add_argument("--out", type=Path, default=ROOT / "build")
+    parser.add_argument("--save", action="store_true")
+    parser.add_argument("--export", action="store_true")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     args.out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -101,42 +121,45 @@ def build():
     auditorium(g)
     garden(g)
     collections = g.finish()
-    print('Mesh triangles',sum(len(o.data.loop_triangles) for o in scene.objects if o.type=='MESH'))
-    pose(scene,'island',args.width)
+    print("Mesh triangles", sum(len(o.data.loop_triangles) for o in scene.objects if o.type == "MESH"))
+    pose(scene, "island", args.width)
     if args.save:
         for screen in bpy.data.screens:
             for area in screen.areas:
-                if area.type == 'VIEW_3D':
+                if area.type == "VIEW_3D":
                     space = area.spaces.active
-                    space.shading.color_type = 'VERTEX'
-                    space.region_3d.view_perspective = 'CAMERA'
+                    space.shading.color_type = "VERTEX"
+                    space.region_3d.view_perspective = "CAMERA"
                     space.overlay.show_overlays = False
         bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'modeling/blender/auditorium.blend'),compress=True)
+        bpy.ops.wm.save_as_mainfile(
+            filepath=str(ROOT / "modeling/blender/auditorium.blend"), compress=True
+        )
     if args.export:
         for col in collections.values():
-            bpy.ops.object.select_all(action='DESELECT')
-            for obj in col.objects:
-                obj.select_set(True)
-            bpy.ops.export_scene.gltf(filepath=str(args.out/(col.name.lower()+'.glb')),
-                use_selection=True, export_format='GLB', export_vertex_color='ACTIVE',
-                export_animations=False, export_yup=True)
-    if 'plate' in args.views:
+            export_glb(col, args.out)
+    if "plate" in args.views:
         backdrop(g)
         collections.update(g.finish())
-    bpy.ops.mesh.primitive_plane_add(size=300, location=(0,0,-.015))
-    mat = bpy.data.materials.new('Study floor')
-    mat.diffuse_color = (.74,.63,.46,1)
+    bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -0.015))
+    mat = bpy.data.materials.new("Study floor")
+    mat.diffuse_color = (0.74, 0.63, 0.46, 1)
     bpy.context.object.data.materials.append(mat)
     for view in args.views:
-        collections['Garden'].hide_render = view not in ('plate','island')
-        if 'Backdrop' in collections:
-            collections['Backdrop'].hide_render = view != 'plate'
-        bpy.context.object.location.z = -2.57 if view in ('plate','island') else -.015
-        pose(scene,view,args.width)
-        scene.render.filepath = str((args.out/(view+'.png')).resolve())
+        collections["Garden"].hide_render = view not in ("plate", "island")
+        if "Backdrop" in collections:
+            collections["Backdrop"].hide_render = view != "plate"
+        bpy.context.object.location.z = -2.57 if view in ("plate", "island") else -0.015
+        pose(scene, view, args.width)
+        scene.render.filepath = str((args.out / (view + ".png")).resolve())
         bpy.ops.render.render(write_still=True)
 
+    if args.export:
+        motion = MotionStudio()
+        auditorium(motion)
+        garden(motion)
+        export_glb(motion.finish()["Motion"], args.out)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     build()
