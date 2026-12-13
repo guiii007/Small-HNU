@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { shadow } from './shadow.js'
+import { motionMaterial } from './motion.js'
 import { combined, places } from '../data/places.js'
 import { clamp } from '../controls/map.js'
 
@@ -62,7 +63,7 @@ function material(source, dusk) {
 }
 
 export function world(canvas, onFrame, onLoss, onReduced) {
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true })
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: true })
   if (!gl) throw new Error('WebGL2 unavailable')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   // Keep immutable source geometries once per file. A campus assembly only
@@ -87,7 +88,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     detail,
     activeId,
     version = 0
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true })
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -104,14 +105,15 @@ export function world(canvas, onFrame, onLoss, onReduced) {
   sun.shadow.normalBias = 0.048
   sun.shadow.bias = -0.00013
   const dusk = { value: 0 }
+  const fast = motionMaterial(dusk, sky, sun)
   const surfaces = new Map()
   scene.add(sky, sun, sun.target)
   function prepare(root, detailed) {
     root.traverse((obj) => {
       if (!obj.isMesh) return
       const original = obj.material
-      if (!surfaces.has(original)) surfaces.set(original, material(original, dusk))
-      obj.material = surfaces.get(original)
+      if (detailed && !surfaces.has(original)) surfaces.set(original, material(original, dusk))
+      obj.material = detailed ? surfaces.get(original) : fast
       obj.castShadow = obj.receiveShadow = detailed
       obj.matrixAutoUpdate = false
       obj.updateMatrix()
@@ -253,7 +255,10 @@ export function world(canvas, onFrame, onLoss, onReduced) {
       shadowView = outside
       renderer.shadowMap.needsUpdate = true
     }
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt((quick ? 410000 : 3200000) / (width * height)))
+    // Supersample resting frames only. A multisampled WebGL context
+    // would charge the same cost for every low-detail frame during a drag.
+    const density = quick ? devicePixelRatio : Math.max(1.75, devicePixelRatio)
+    const ratio = Math.min(density, 2, Math.sqrt((quick ? 410000 : 3200000) / (width * height)))
     if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio)
     const dx = Math.sin(az) * Math.cos(el)
     const dz = Math.cos(az) * Math.cos(el)
