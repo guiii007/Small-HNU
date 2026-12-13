@@ -1,17 +1,20 @@
 import { asset } from '../asset.js'
-import { plates } from '../data/auditorium.js'
+import { places } from '../data/places.js'
 import { artFrame, clamp, inside } from '../controls/map.js'
 
 export function painting(layer, onFrame, error) {
   let plate, frame, scale, x, y, current
   let revision = 0
+  let place = places['001']
   const state = () => document.getElementById('app').dataset.time
 
   function draw() {
     const [w, h] = plate.size
     const slack = innerWidth - w * scale
     x = slack > 0 ? slack / 2 : clamp(x, slack, 0)
-    y = clamp(y, innerHeight - h * scale, 0)
+    const spare = innerHeight - h * scale
+    y = spare > 0 ? spare / 2 : clamp(y, spare, 0)
+    layer.classList.toggle('vertical-edge', spare > 0.5)
     for (const img of layer.children) {
       img.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`
     }
@@ -25,14 +28,17 @@ export function painting(layer, onFrame, error) {
 
   async function load() {
     const id = ++revision
-    const key = state() + (plate === plates.tall ? '-tall' : '')
-    if (current?.dataset.key === key) return
+    const key = state() + (plate === place.plates.tall ? '-tall' : '')
+    const file = place.images[key]
+    if (current?.dataset.file === file) return
     const next = document.createElement('div')
     const img = new Image()
     next.append(img)
-    img.alt = '湖南大学大礼堂，碧瓦与朱柱掩映在岳麓山脚的秋色里'
+    img.alt = place.alt
+    next.dataset.file = file
     next.dataset.key = key
-    img.src = asset('assets/' + key + '.webp')
+    next.dataset.site = place.id
+    img.src = asset(file)
     try {
       await img.decode()
     } catch {
@@ -60,9 +66,9 @@ export function painting(layer, onFrame, error) {
     draw()
   }
 
-  function resize() {
+  function resize(refresh = false) {
     const previous = plate
-    plate = innerWidth / innerHeight < 0.96 ? plates.tall : plates.wide
+    plate = innerWidth / innerHeight < 0.96 ? place.plates.tall : place.plates.wide
     const next = artFrame(innerWidth, innerHeight, plate)
     if (plate !== previous) {
       frame = next
@@ -76,6 +82,7 @@ export function painting(layer, onFrame, error) {
       y = innerHeight / 2 + ((y - old.height / 2) * changed) / scale
       scale = changed
       draw()
+      if (refresh) load()
     }
   }
 
@@ -98,7 +105,14 @@ export function painting(layer, onFrame, error) {
     draw()
   }
   function hit(p) {
+    if (current?.dataset.site !== place.id) return false
     return inside({ x: (p.x - x) / scale, y: (p.y - y) / scale }, plate.footprint)
   }
-  return { reset, zoom, hit, move, hover: hit, resize, load }
+  function select(id) {
+    if (place === places[id]) return
+    revision++
+    place = places[id]
+    plate = null
+  }
+  return { reset, zoom, hit, move, hover: hit, resize, load, select }
 }

@@ -12,11 +12,11 @@
   "frontBearing": 92.3,
   "heightDatum": null,
   "reference": "references/buildings/old-library/README.md",
-  "state": "单栋已归档",
+  "state": "单栋可交互",
   "model": "外观与轻量版，侧翼窗列暂估",
   "artReview": "五视角已修穿檐，昼暮横竖构图已核",
   "next": "翼楼外墙、西侧低窗、连接体",
-  "integration": "有锚点",
+  "integration": "独立插画与沙盘、两楼三维联览",
   "files": {
     "模型源文件": "modeling/blender/library.blend",
     "建筑": "modeling/components/library.py",

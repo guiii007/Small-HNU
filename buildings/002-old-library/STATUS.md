@@ -8,3 +8,7 @@
 - 第一轮俯视看见红墙穿出横向屋面。调低墙顶，抬高连接坡边缘，修正南侧平台转角。西坡矩形暗区从凸出的盒状体改成沿坡浅色边框，结构功能仍待证实。
 - 对照 [正面](../../renders/002-old-library/east.webp)、[背面](../../renders/002-old-library/west.webp)、[侧墙](../../renders/002-old-library/south.webp)、[俯视](../../renders/002-old-library/plan.webp)、[斜角](../../renders/002-old-library/study.webp)。重新打开 Blender 文件检查通过，35 个网格包含庭院，建筑 16 组。庭院为独立演绎。
 - 下一轮优先 002-N1/S1、002-W1。西端翼楼暂用镜像节奏，阶梯小窗及下部穿堂没有完整证据。实拍确认后先改 `wing`、`western_stack` 和 `bridges`，不改 001。
+
+## 相邻场景
+
+2026-12-13　单栋与[联览](../../renders/campus/island.png)共用同一建筑 GLB，组合时只替换庭院。以 G49、G61 外包框中点近似定位，地面同高。[俯视核对](../../renders/campus/plan.png)可见楼间空带。已用 Chromium 核验联览中独立拾取两栋建筑、手机标签与单栋机位往返。

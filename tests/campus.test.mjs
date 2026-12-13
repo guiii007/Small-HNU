@@ -1,0 +1,123 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile, stat } from 'node:fs/promises'
+import { Box3, Vector3 } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import sharp from 'sharp'
+import { combined, places } from '../src/data/places.js'
+import { place } from '../src/data/location.js'
+import { artFrame, inside } from '../src/controls/map.js'
+import { cameraPose } from '../src/scenes/world.js'
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+async function decode(file) {
+  const bytes = await readFile('public/' + file)
+  const { scene } = await loader.parseAsync(new Uint8Array(bytes).buffer, '')
+  return scene
+}
+
+test('Both models use a consistent right handed frame and have a clear gap', async () => {
+  const [hall, library] = combined
+  assert.deepEqual([hall.x, hall.y, hall.z, hall.yaw], [0, 0, 0, 0])
+  assert.ok(Math.abs(library.x) < 2 && library.y > 53 && library.y < 56)
+  assert.equal(library.yaw, 180)
+  assert.equal(library.z, 0)
+  const meshes = await Promise.all(
+    combined.map(async (plot) => {
+      const scene = await decode(places[plot.id].assets.building)
+      scene.position.set(plot.x, plot.z, -plot.y)
+      scene.rotation.y = (plot.yaw * Math.PI) / 180
+      return new Box3().setFromObject(scene, true)
+    }),
+  )
+  const ground = new Box3().setFromObject(await decode(places.campus.assets.garden), true)
+  assert.ok(meshes[0].min.z - meshes[1].max.z > 4)
+  for (const box of meshes) {
+    assert.ok(box.min.x > ground.min.x && box.max.x < ground.max.x)
+    assert.ok(box.min.z > ground.min.z && box.max.z < ground.max.z)
+  }
+  const origin = { anchor: places['001'].anchor, frontBearing: 270, heightDatum: 2 }
+  assert.equal(place(origin, {}), null)
+  assert.throws(() => place(origin, { anchor: { crs: 'GCJ02' }, frontBearing: 90 }))
+  assert.equal(place(origin, { ...origin, heightDatum: 3.4 }).z, 1.4)
+})
+
+for (const id of ['002', 'campus']) {
+  for (const [part, url] of Object.entries(places[id].assets)) {
+    test(id + ' ' + part + ' has colored geometry and the required groups', async (t) => {
+      const scene = await decode(url)
+      let faces = 0
+      for (const obj of scene.children) {
+        assert.ok(obj.isMesh && obj.material.vertexColors)
+        const { position, normal, color } = obj.geometry.attributes
+        assert.ok(position.count === normal.count && color.count === position.count)
+        assert.ok(position.array.every(Number.isFinite))
+        faces += obj.geometry.index.count / 3
+      }
+      const size = new Box3().setFromObject(scene, true).getSize(new Vector3())
+      if (part === 'motion') {
+        assert.deepEqual(
+          scene.children.map((m) => m.name).sort(),
+          id === '002' ? ['Court', 'Library'] : ['Precinct'],
+        )
+        assert.ok(faces > 10000 && faces < 60000 && (await stat('public/' + url)).size < 900000)
+      } else if (part === 'building') {
+        assert.ok(faces > 160000 && faces < 330000 && scene.children.length >= 16)
+        assert.ok(
+          Math.abs(size.x - 60.92) < 1 && Math.abs(size.y - 18.82) < 1 && Math.abs(size.z - 33.8) < 1,
+        )
+        assert.ok((await stat('modeling/blender/library.blend')).size > 1000000)
+      } else {
+        assert.ok(faces > 75000 && faces < 300000 && scene.children.length >= 19)
+        assert.ok(size.x > 88 && size.z > 71)
+      }
+      t.diagnostic(
+        scene.children.length +
+          ' groups, ' +
+          faces +
+          ' triangles, ' +
+          (await stat('public/' + url)).size +
+          ' bytes',
+      )
+    })
+  }
+}
+test('Both library compositions and study presets fit the viewport', async () => {
+  const site = places['002']
+  for (const [name, file] of Object.entries(site.images)) {
+    const plate = site.plates[name.endsWith('tall') ? 'tall' : 'wide']
+    const info = await sharp('public/' + file).metadata()
+    assert.deepEqual([info.width, info.height], plate.size)
+    assert.ok(inside({ x: info.width / 2, y: info.height / 2 }, plate.footprint))
+    assert.ok(!inside({ x: info.width / 2, y: info.height * 0.85 }, plate.footprint))
+  }
+  for (const [w, h] of [
+    [320, 568],
+    [360, 800],
+    [390, 844],
+    [412, 915],
+    [768, 1024],
+    [1024, 1024],
+    [1280, 800],
+    [1920, 1080],
+    [2560, 1080],
+  ]) {
+    const ratio = w / h
+    const plate = ratio < 0.96 ? site.plates.tall : site.plates.wide
+    const { x, y, initial, fit, max } = artFrame(w, h, plate)
+    assert.ok(fit <= initial && initial < max)
+    for (const [u, v] of plate.footprint) {
+      assert.ok(x + u * initial > 0 && x + u * initial < w)
+      assert.ok(y + v * initial > 0 && y + v * initial < h)
+    }
+    for (const [view, width, height] of [
+      ['front', 61, 19],
+      ['side', 34, 19],
+      ['top', 61, 34],
+    ]) {
+      const pose = cameraPose(view, ratio, '002')
+      assert.ok(pose.span > width && pose.span / ratio > height)
+    }
+  }
+})

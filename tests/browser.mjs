@@ -19,9 +19,18 @@ const shots = new Set([
   'phone',
   'phone-dusk',
   'model',
-  'model-west',
+  'model-front',
   'model-dusk',
   'model-phone',
+  'locations',
+  'library',
+  'library-phone',
+  'library-dusk',
+  'library-3d',
+  'library-front',
+  'campus',
+  'campus-phone',
+  'campus-dusk',
 ])
 await mkdir('test-results', { recursive: true })
 if (save) await mkdir('renders/web', { recursive: true })
@@ -40,7 +49,7 @@ const page = await browser.newPage({
 })
 page.setDefaultTimeout(20000)
 page.on('console', (e) => {
-  if (e.type() === 'error') errors.push(e.text().slice(0, 320))
+  if (e.type() === 'error' || e.text().includes('3D unavailable:')) errors.push(e.text().slice(0, 320))
 })
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('response', (res) => {
@@ -60,12 +69,28 @@ const capture = async (name) => {
 }
 const compare = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length
 const transform = () => $('#painting > div:last-child').evaluate((el) => el.style.transform)
-const painted = async (key) => {
-  await page.waitForFunction((key) => {
-    const el = document.querySelector('#painting > div:last-child')
-    return el?.dataset.key === key && el.firstChild.complete && getComputedStyle(el).opacity === '1'
-  }, key)
+const painted = async (key, site = '001') => {
+  await page.waitForFunction(
+    ({ key, site }) => {
+      const el = document.querySelector('#painting > div:last-child')
+      return (
+        el?.dataset.site === site &&
+        el.dataset.key === key &&
+        el.firstChild.complete &&
+        getComputedStyle(el).opacity === '1'
+      )
+    },
+    { key, site },
+  )
   await page.evaluate(() => document.fonts.ready)
+}
+async function choose(id) {
+  await click('#places')
+  await click('[data-destination="' + id + '"]')
+}
+async function story(id) {
+  await $('#details[open]').waitFor()
+  assert.equal(await $('#detail-no').innerText(), id)
 }
 async function drag(x, y, dx, dy, button = 'left') {
   await page.mouse.move(x, y)
@@ -94,7 +119,8 @@ async function pinch() {
   await page.waitForTimeout(200)
   assert.equal(await $('dialog[open]').count(), 0)
 }
-async function visibleModel() {
+async function visibleModel(site) {
+  if (site) await $('#world[data-place="' + site + '"]:visible').waitFor({ timeout: 45000 })
   await pressed('#model')
   await $('#world').waitFor({ state: 'visible' })
   await page.waitForFunction(
@@ -229,7 +255,7 @@ try {
   await visibleModel()
   assert.ok(compare(initial, await capture('model-dusk')) > 20)
   await click('#time')
-  for (const view of ['west', 'side', 'top']) {
+  for (const view of ['front', 'side', 'top']) {
     await page.mouse.click(640, 400)
     await $('#details[open]').waitFor()
     await click('[data-view=' + view + ']')
@@ -249,9 +275,77 @@ try {
   await click('#details .close')
   await click('#art')
   await painted('day-tall')
+  console.log('PASS hall GLB, lighting, raycast, orbit, pan, zoom, presets, reset and touch')
+  await choose('002')
+  await painted('day-tall', '002')
+  const dayLibrary = await capture('library-phone')
+  await page.touchscreen.tap(195, 422)
+  await story('002')
+  assert.match(await $('#description').innerText(), /特藏/)
+  await click('#details .close')
+  await click('#time')
+  await painted('dusk-tall', '002')
+  assert.ok(compare(dayLibrary, await capture('library-dusk')) > 20)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await painted('dusk', '002')
+  await click('#time')
+  await painted('day', '002')
+  await capture('library')
+  await click('#places')
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#destinations img')].every((el) => el.naturalWidth > 0),
+  )
+  await capture('locations')
+  await page.keyboard.press('Escape')
+  await click('#model')
+  await visibleModel('002')
+  await $('#status').waitFor({ state: 'hidden' })
+  const library = await capture('library-3d')
+  if (!offline)
+    assert.ok(['library.glb', 'court.glb', 'library-motion.glb'].every((path) => loads.has(path)))
+  await page.mouse.click(640, 400)
+  await story('002')
+  await click('[data-view=front]')
+  await $('#status').waitFor({ state: 'hidden' })
+  assert.ok(compare(library, await capture('library-front')) > 15)
+  // Switching from a close-up to the common site must reset the preset.
+  await choose('campus')
+  await visibleModel('campus')
+  await $('#status').waitFor({ state: 'hidden' })
+  const joined = await capture('campus')
+  assert.ok(compare(library, joined) > 12)
+  if (!offline) assert.ok(['precinct.glb', 'precinct-motion.glb'].every((path) => loads.has(path)))
+  for (const [x, y, id] of [
+    [485, 426, '001'],
+    [850, 345, '002'],
+  ]) {
+    await page.mouse.click(x, y)
+    await story(id)
+    await page.keyboard.press('Escape')
+  }
+  await click('#time')
+  assert.ok(compare(joined, await capture('campus-dusk')) > 20)
+  await click('#time')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await capture('campus-phone')
+  await click('#marker')
+  await story('001')
+  await click('#details .close')
+  await click('#other-marker')
+  await story('002')
+  await click('[data-view=side]')
+  await visibleModel('002')
+  await $('#status').waitFor({ state: 'hidden' })
+  await capture('library-side')
+  await choose('001')
+  await visibleModel('001')
+  await click('#art')
+  await painted('day-tall')
   if (offline) assert.equal(loads.size, 0)
   assert.deepEqual(errors, [])
-  console.log('PASS GLB, lighting, raycast, orbit, pan, zoom, presets, reset, touch, no console errors')
+  console.log(
+    'PASS library, shared ground, independent raycast and mobile markers, return, no console errors',
+  )
 } catch (e) {
   await mkdir('test-results', { recursive: true })
   await page.screenshot({ path: 'test-results/failure.jpg', type: 'jpeg' }).catch(() => {})

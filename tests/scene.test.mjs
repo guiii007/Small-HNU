@@ -88,7 +88,7 @@ test('The whole building fits on common phones, laptops, tablets and widescreen 
       assert.ok(y + v * initial > 0 && y + v * initial < h, `vertical ${w}x${h}`)
     }
     for (const [view, width, height] of [
-      ['west', 32, 23],
+      ['front', 32, 23],
       ['side', 62, 24],
       ['top', 32, 62],
     ]) {

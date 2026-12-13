@@ -606,3 +606,140 @@ dt svg {
     transition: none !important;
   }
 }
+
+/* Only the outer forest extends into extra-tall screens, never the architecture. */
+#painting.vertical-edge > div::before,
+#painting.vertical-edge > div::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  background-image: var(--edge);
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+#painting.vertical-edge > div::before {
+  bottom: calc(100% - 1px);
+  mask-image: linear-gradient(to bottom, black 16%, transparent 25%);
+}
+#painting.vertical-edge > div::after {
+  top: calc(100% - 1px);
+  mask-image: linear-gradient(to top, black 16%, transparent 25%);
+}
+
+#places {
+  position: absolute;
+  bottom: calc(var(--bottom) + 24px);
+  left: var(--gap);
+  padding: 0 15px;
+  height: 44px;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#places [data-icon='map'] svg {
+  width: 19px;
+}
+#places [data-icon='down'] svg {
+  width: 14px;
+  stroke-width: 2.4;
+}
+.desktop-place {
+  border-right: 1px solid var(--hair);
+  padding-right: 9px;
+}
+#destinations {
+  width: min(432px, calc(100% - 30px));
+}
+.dest-list {
+  display: grid;
+  gap: 11px;
+}
+.dest-list button {
+  padding: 6px;
+  justify-content: start;
+  text-align: left;
+  border-radius: 16px;
+  border: 1px solid #dccfab;
+  gap: 15px;
+}
+.dest-list button[aria-current='true'] {
+  border-color: #326553;
+  background: #e6ecdf;
+}
+.dest-list button img {
+  border-radius: 11px;
+  object-fit: cover;
+}
+.dest-list button strong {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.dest-list button small {
+  font-size: 13px;
+  color: #685f4c;
+}
+.dest-list button svg {
+  width: 18px;
+  color: #876e4d;
+}
+.dest-list button span:last-child {
+  margin-left: auto;
+  margin-right: 8px;
+}
+@media (hover: hover) {
+  #places:hover,
+  .dest-list button:hover {
+    background: #f2e6c8;
+  }
+}
+@media (max-width: 640px) {
+  #places {
+    bottom: calc(var(--bottom) + 12px);
+    height: 48px;
+    width: 49px;
+    flex-direction: column;
+    gap: 0;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  #places [data-icon='map'] svg {
+    height: 20px;
+  }
+  #places [data-icon='down'],
+  .desktop-place {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  #destinations {
+    padding: 23px 18px;
+  }
+  .dest-list button {
+    gap: 9px;
+  }
+  .dest-list button img {
+    width: 28%;
+    height: 59px;
+  }
+  .dest-list button small {
+    font-size: 11px;
+  }
+  .dest-list button strong {
+    font-size: 16px;
+  }
+  .dest-list button span:last-child {
+    margin-right: 0;
+  }
+  #places {
+    width: 43px;
+    height: 43px;
+  }
+  .views button {
+    font-size: 13px;
+    gap: 3px;
+  }
+}

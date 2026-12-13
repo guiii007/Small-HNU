@@ -41,7 +41,10 @@ export function gestures(el, active, openDetails) {
     if (!pointers.delete(e.pointerId)) return
     if (!pointers.size) el.classList.remove('dragging')
     const p = point(e)
-    if (tap && e.type === 'pointerup' && distance(tap, p) < 5 && active().hit(p)) openDetails()
+    if (tap && e.type === 'pointerup' && distance(tap, p) < 5) {
+      const hit = active().hit(p)
+      if (hit) openDetails(hit)
+    }
     tap = null
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {

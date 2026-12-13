@@ -16,10 +16,12 @@ export function artFrame(width, height, plate) {
   // For cinema-width viewports only the outer woodland may repeat.
   // Don't crop the front steps to fill an ultra-wide monitor.
   const fittingWidth = tall ? width : Math.min(width, 1.79 * height)
-  const fit = Math.max(fittingWidth / w, height / h)
-  const initial = Math.max(
-    (fittingWidth / w) * (tall ? 1.4 : 1.046),
-    (height / h) * (tall ? 1.055 : 1.11),
+  const halfWidth = Math.max(...plate.footprint.map(([u]) => Math.abs(u - w / 2)))
+  const safe = (width * 0.474) / halfWidth
+  const fit = Math.min(safe, Math.max(fittingWidth / w, height / h))
+  const initial = Math.min(
+    safe,
+    Math.max((fittingWidth / w) * (tall ? 1.4 : 1.046), (height / h) * (tall ? 1.055 : 1.11)),
   )
   return {
     fit,

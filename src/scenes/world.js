@@ -3,19 +3,31 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { shadow } from './shadow.js'
-import { hall } from '../data/auditorium.js'
+import { combined, places } from '../data/places.js'
 import { clamp } from '../controls/map.js'
 
 const radians = THREE.MathUtils.degToRad
 
 // Orthographic presets use measured model extents, not geographic coordinates.
-export function cameraPose(name, ratio) {
+export function cameraPose(name, ratio, id = '001') {
+  const phone = ratio < 0.79
   const presets = {
-    home: ratio < 0.79 ? [22, 43, 92, 78, 5] : [32, 29, 101, 77, 3.1],
-    west: [0, 3, 42, 34, 9.7],
-    side: [90, 6, 74, 39, 9.8],
-    top: [0, 89.99, 46, 81, 0],
-  }
+    '001': {
+      home: phone ? [22, 43, 92, 78, 5] : [32, 29, 101, 77, 3.1],
+      front: [0, 3, 42, 34, 9.7],
+      side: [90, 6, 74, 39, 9.8],
+      top: [0, 89.99, 46, 81, 0],
+    },
+    '002': {
+      home: phone ? [-17, 42, 106, 78, 4] : [-24, 29, 114, 76, 2.8],
+      front: [0, 3, 72, 34, 8.8],
+      side: [-90, 5, 44, 33, 9.2],
+      top: [0, 89.99, 77, 48, 0],
+    },
+    campus: {
+      home: phone ? [13, 48, 127, 153, 4] : [58, 34, 186, 117, 2.8],
+    },
+  }[id]
   const [az, el, width, height, y] = presets[name]
   return { az: radians(az), el: radians(el), span: Math.max(width, height * ratio), y }
 }
@@ -49,15 +61,32 @@ function material(source, dusk) {
   return mat
 }
 
-export async function world(canvas, onFrame, onLoss, onReduced) {
+export function world(canvas, onFrame, onLoss, onReduced) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true })
   if (!gl) throw new Error('WebGL2 unavailable')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  const load = (url) => loader.loadAsync(asset(url)).then((g) => g.scene)
-  const preview = await load(hall.assets.motion)
-  const smallHall = preview.getObjectByName('Auditorium')
-  const smallGarden = preview.getObjectByName('Garden')
-  let building, garden
+  // Keep immutable source geometries once per file. A campus assembly only
+  // changes the transforms of shallow clones and replaces the two display bases.
+  const cache = new Map()
+  async function load(url) {
+    if (!cache.has(url)) {
+      cache.set(
+        url,
+        loader
+          .loadAsync(asset(url))
+          .then((g) => g.scene)
+          .catch((err) => {
+            cache.delete(url)
+            throw err
+          }),
+      )
+    }
+    return cache.get(url)
+  }
+  let preview,
+    detail,
+    activeId,
+    version = 0
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -76,9 +105,8 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
   sun.shadow.bias = -0.00013
   const dusk = { value: 0 }
   const surfaces = new Map()
-  scene.add(sky, sun)
+  scene.add(sky, sun, sun.target)
   function prepare(root, detailed) {
-    scene.add(root)
     root.traverse((obj) => {
       if (!obj.isMesh) return
       const original = obj.material
@@ -89,7 +117,87 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
       obj.updateMatrix()
     })
   }
-  prepare(preview, false)
+  async function assemble(id, quick) {
+    const span = id === 'campus' ? combined : [{ id, x: 0, y: 0, z: 0, yaw: 0 }]
+    const spec = places[id]
+    const base = async () => {
+      if (!quick || id === 'campus')
+        return (await load(quick ? spec.assets.motion : spec.assets.garden)).clone()
+      return (await load(spec.assets.motion)).getObjectByName(spec.ground).clone()
+    }
+    const model = async (plot) => {
+      const entry = places[plot.id]
+      const scene = await load(quick ? entry.assets.motion : entry.assets.building)
+      const group = new THREE.Group()
+      const part = (quick ? scene.getObjectByName(entry.mesh) : scene).clone()
+      group.add(part)
+      group.position.set(plot.x, plot.z, -plot.y)
+      group.rotation.y = radians(plot.yaw)
+      group.traverse((obj) => {
+        if (obj.isMesh) obj.userData.site = plot.id
+      })
+      return group
+    }
+    const [garden, ...buildings] = await Promise.all([base(), ...span.map(model)])
+    const root = new THREE.Group()
+    root.add(garden, ...buildings)
+    prepare(root, !quick)
+    return { root, buildings, garden, span }
+  }
+
+  // Fetch before switching. A later navigation may safely discard the result.
+  async function stage(id) {
+    if (id === activeId && detail) return () => {}
+    const next = await assemble(id, true)
+    return () => {
+      const token = ++version
+      if (preview) scene.remove(preview.root)
+      if (detail) scene.remove(detail.root)
+      activeId = id
+      // A study view belongs to its own building. The shared site only
+      // supports the overview, including during the initial resize.
+      preset = 'home'
+      modified = false
+      preview = next
+      detail = null
+      scene.add(next.root)
+      shadowView = undefined
+      const both = id === 'campus'
+      const size = both ? 100 : 60
+      const [sx, sz, z] = both
+        ? [95 / 64, 145 / 89.6, -23]
+        : id === '002'
+          ? [89 / 64, 72 / 89.6, 4.5]
+          : [1, 1, 1]
+      contact.scale.set(sx, sz, 1)
+      contact.position.z = z
+      sun.target.position.set(0, 0, both ? -23 : 0)
+      sun.position
+        .set(9, 62, 57)
+        .multiplyScalar(both ? 1.6 : 1)
+        .add(sun.target.position)
+      Object.assign(sun.shadow.camera, {
+        left: -size,
+        right: size,
+        top: size,
+        bottom: -size,
+        far: both ? 280 : 174,
+      })
+      sun.shadow.camera.updateProjectionMatrix()
+      delete canvas.dataset.quality
+      canvas.dataset.place = id
+      assemble(id, false)
+        .then((full) => {
+          if (token !== version) return
+          detail = full
+          scene.add(detail.root)
+          draw()
+        })
+        .catch(() => {
+          if (token === version) onReduced()
+        })
+    }
+  }
 
   const contact = shadow()
   scene.add(contact)
@@ -130,15 +238,15 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
 
   function render() {
     frameId = null
-    if (canvas.hidden) return
-    const quick = !building || (slow && moving)
+    if (canvas.hidden || !preview) return
+    const quick = !detail || (slow && moving)
     if (!quick) sampleFrameTime()
     const outside = preset === 'home'
-    preview.visible = quick
-    smallGarden.visible = outside
-    if (building) {
-      building.visible = !quick
-      garden.visible = !quick && outside
+    preview.root.visible = quick
+    preview.garden.visible = outside
+    if (detail) {
+      detail.root.visible = !quick
+      detail.garden.visible = outside
     }
     // Keep the detailed shadow map untouched throughout a gesture.
     if (!quick && shadowView !== outside) {
@@ -159,9 +267,14 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
     canvas.dataset.quality = quick ? 'motion' : 'full'
-    const pin = new THREE.Vector3(0, 22, 0).project(camera)
-    pin.y += (((width / height < 0.79 ? 14 : 8.2) * Math.sin(el) * width) / (height * span)) * 2
-    onFrame(((pin.x + 1) * width) / 2, ((1 - pin.y) * height) / 2, span <= 14, span >= maxSpan, preset)
+    const pins = preview.span.map((plot) => {
+      const library = plot.id === '002'
+      const pin = new THREE.Vector3(plot.x, library ? 19 : 22, -plot.y).project(camera)
+      const lift = library ? 9 : width / height < 0.79 ? 14 : 8.2
+      const offset = (lift * Math.sin(el) * width) / span
+      return { id: plot.id, x: ((pin.x + 1) * width) / 2, y: ((1 - pin.y) * height) / 2 - offset }
+    })
+    onFrame(pins[0].x, pins[0].y, span <= 14, span >= maxSpan, preset, pins[1])
   }
   // Only camera changes redraw the scene. The sun's depth map is reused while orbiting.
   function draw() {
@@ -195,11 +308,11 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
   function reset(name = 'home') {
     preset = name
     modified = false
-    const pose = cameraPose(preset, width / height)
+    const pose = cameraPose(preset, width / height, activeId)
     az = pose.az
     el = pose.el
     span = pose.span
-    target.set(0, pose.y, 0)
+    target.set(0, pose.y, activeId === 'campus' ? -23 : 0)
     clearTimeout(settle)
     moving = false
     contact.visible = preset === 'home'
@@ -209,7 +322,7 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
     const oldWidth = width
     width = innerWidth
     height = innerHeight
-    maxSpan = cameraPose('home', width / height).span * 1.64
+    maxSpan = cameraPose('home', width / height, activeId).span * 1.64
     renderer.setSize(width, height, false)
     if (!modified || !oldWidth) reset(preset)
     else {
@@ -222,7 +335,8 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
     target.x -= unit * (dx * Math.cos(az) + dy * Math.sin(el) * Math.sin(az))
     target.y += unit * dy * Math.cos(el)
     target.z += unit * (dx * Math.sin(az) - dy * Math.sin(el) * Math.cos(az))
-    target.clamp(new THREE.Vector3(-36, 0, -48), new THREE.Vector3(36, 25, 48))
+    const minZ = activeId === 'campus' ? -95 : -48
+    target.clamp(new THREE.Vector3(-46, 0, minZ), new THREE.Vector3(46, 25, 48))
   }
   function move(dx, dy, translate) {
     modified = true
@@ -247,21 +361,9 @@ export async function world(canvas, onFrame, onLoss, onReduced) {
   function hit({ x, y }) {
     pointer.set((x / width) * 2 - 1, 1 - (y / height) * 2)
     ray.setFromCamera(pointer, camera)
-    if (preview.visible) {
-      const first = ray.intersectObjects(smallGarden.visible ? [smallHall, smallGarden] : [smallHall])[0]
-      return first?.object === smallHall
-    }
-    const first = ray.intersectObjects(garden.visible ? [building, garden] : [building])[0]
-    return first?.object.parent === building
+    const shown = preview.root.visible ? preview : detail
+    const objects = shown.garden.visible ? shown.root.children : shown.buildings
+    return ray.intersectObjects(objects)[0]?.object.userData.site
   }
-  Promise.all([load(hall.assets.building), load(hall.assets.garden)])
-    .then(([a, b]) => {
-      prepare(a, true)
-      prepare(b, true)
-      building = a
-      garden = b
-      draw()
-    })
-    .catch(onReduced)
-  return { hit, move, zoom, reset, resize, lighting }
+  return { hit, move, zoom, reset, resize, lighting, stage }
 }

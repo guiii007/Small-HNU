@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#254838" />
     <meta
       name="description"
-      content="在方寸之间，漫游湖南大学南校区。走近大礼堂的琉璃碧瓦与朱红门廊，切换日暮，在三维沙盘里看遍四面。"
+      content="在方寸之间，漫游湖南大学南校区。走近大礼堂与老图书馆，切换日暮，在三维沙盘里看遍四面。"
     />
     <link rel="icon" href="./seal.svg" />
     <title>方寸湖大 · 大礼堂 | Small HNU</title>
@@ -46,10 +46,29 @@
       </header>
 
       <button id="marker" class="marker" aria-label="查看大礼堂介绍" aria-haspopup="dialog" hidden>
-        <span class="badge"><span data-icon="temple"></span>大礼堂<span data-icon="right"></span></span>
+        <span class="badge"
+          ><span data-icon="temple"></span><span class="label">大礼堂</span><span data-icon="right"></span
+        ></span>
         <span class="stem"></span>
       </button>
 
+      <button
+        id="other-marker"
+        class="marker"
+        aria-label="查看老图书馆介绍"
+        aria-haspopup="dialog"
+        hidden
+      >
+        <span class="badge"
+          ><span data-icon="temple"></span><span class="label">老图书馆</span
+          ><span data-icon="right"></span
+        ></span>
+        <span class="stem"></span>
+      </button>
+      <button id="places" class="surface" aria-haspopup="dialog" aria-label="选择南校区地点">
+        <span data-icon="map"></span><span class="desktop-place">南校区</span><span>选地点</span
+        ><span data-icon="down"></span>
+      </button>
       <nav class="modes surface" aria-label="展示模式">
         <button id="art" aria-pressed="true"><span data-icon="painting"></span>插画漫游</button>
         <button id="model" aria-pressed="false"><span data-icon="box"></span>3D 沙盘</button>
@@ -62,7 +81,6 @@
         </div>
       </div>
       <footer>
-        <div class="place"><span data-icon="location"></span>湖南大学 <b>·</b> 南校区</div>
         <a
           class="attribution"
           target="_blank"
@@ -74,22 +92,50 @@
       <div class="status surface" id="status" role="status" hidden></div>
       <p id="instructions" class="sr-only">
         拖动探索，滚轮或双指缩放。沙盘中左键旋转、右键平移。键盘方向键移动，沙盘中按住 Shift
-        配合方向键平移，加减号缩放，Home 复位，回车查看大礼堂。
+        配合方向键平移，加减号缩放，Home 复位，回车查看建筑。
       </p>
     </main>
 
     <dialog id="details" aria-labelledby="detail-title">
       <form method="dialog"><button class="close" aria-label="关闭介绍" data-icon="close"></button></form>
-      <span class="kicker">湖大建筑志 <b>·</b> 01</span>
+      <span class="kicker">湖大建筑志 <b>·</b> <span id="detail-no">001</span></span>
       <h2 id="detail-title">大礼堂</h2>
       <p id="description"></p>
       <div class="rule">三维看建筑</div>
       <div class="views">
-        <button data-view="west"><span data-icon="temple"></span>看正面</button>
+        <button data-view="front"><span data-icon="temple"></span>看正面</button>
         <button data-view="side"><span data-icon="side"></span>看侧面</button>
         <button data-view="top"><span data-icon="layers"></span>看屋顶</button>
       </div>
       <small class="note">建筑依公开资料复原，局部构件与周边景观为艺术化推测。</small>
+    </dialog>
+
+    <dialog id="destinations" aria-labelledby="dest-title">
+      <form method="dialog">
+        <button class="close" aria-label="关闭地点列表" data-icon="close"></button>
+      </form>
+      <span class="kicker">湖南大学　·　南校区</span>
+      <h2 id="dest-title">想去哪里？</h2>
+      <div class="dest-list">
+        <button data-destination="001">
+          <img alt="" width="98" height="69" /><span
+            ><strong>大礼堂</strong><small>碧瓦下的朱红门廊</small></span
+          ><span data-icon="right"></span>
+        </button>
+        <button data-destination="002">
+          <img alt="" width="98" height="69" /><span
+            ><strong>老图书馆</strong><small>红砖长窗的特藏分馆</small></span
+          ><span data-icon="right"></span>
+        </button>
+        <button data-destination="campus">
+          <img alt="" width="98" height="69" /><span
+            ><strong>两楼同览</strong><small>在同一座沙盘里看两栋楼</small></span
+          ><span data-icon="right"></span>
+        </button>
+      </div>
+      <small class="note"
+        >单栋可切换插画和 3D。两楼同览按公开地图近似定位，地坪与道路为艺术化示意。</small
+      >
     </dialog>
 
     <dialog id="guide" aria-labelledby="guide-title">
@@ -98,7 +144,9 @@
       <h2 id="guide-title">漫游指南</h2>
       <dl>
         <dt><span data-icon="painting"></span>插画漫游</dt>
-        <dd>拖动画面，滚轮或双指缩放。点大礼堂看介绍，点月亮看灯亮起来。</dd>
+        <dd>
+          拖动画面，滚轮或双指缩放。点建筑看介绍，点月亮看灯亮起来。用左下角的「选地点」去另一栋楼。
+        </dd>
         <dt><span data-icon="box"></span>3D 沙盘</dt>
         <dd>单指或左键拖动旋转，双指或右键拖动平移。点击右侧定位键复位。</dd>
         <dt><span data-icon="keys"></span>键盘</dt>
