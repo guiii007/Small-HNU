@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'modeling'))
 from components.mesh import Studio
 from components.auditorium import auditorium
+from components.garden import garden, backdrop
 
 
 def configure(scene):
@@ -53,6 +54,8 @@ VIEWS = {
     'south': (90, 1.2, 73, 10, 1.96),
     'east': (180, 16, 55, 8, 1.24),
     'plan': (0, 90, 45, 0, .67),
+    'plate': (32, 27, 105, 5.85, 1.52),
+    'island': (34, 29, 128, 5, 1.46),
     'study': (34, 25, 79, 7, 1.45),
 }
 
@@ -62,6 +65,16 @@ def pose(scene, view, width):
     a, e = math.radians(a), math.radians(e)
     target = Vector((0,0,z))
     offset = Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e)))
+    if view not in ('plate','island'):
+        bpy.data.objects['Afternoon'].rotation_euler = Vector((-.36,1,-1.03)).to_track_quat('-Z','Y').to_euler()
+        bpy.data.lights['Afternoon'].energy = 4.25
+        bpy.data.lights['Afternoon'].color = (1,.83,.61)
+        scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = .88
+    else:
+        bpy.data.objects['Afternoon'].rotation_euler = Vector((.37,1,-.94)).to_track_quat('-Z','Y').to_euler()
+        bpy.data.lights['Afternoon'].energy = 5.15
+        bpy.data.lights['Afternoon'].color = (1,.776,.49)
+        scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = .8
     cam = scene.camera
     cam.location = target+offset*180
     cam.rotation_euler = (math.pi/2-e,0,a)
@@ -86,10 +99,18 @@ def build():
     scene.cycles.samples = args.samples
     g = Studio()
     auditorium(g)
+    garden(g)
     collections = g.finish()
     print('Mesh triangles',sum(len(o.data.loop_triangles) for o in scene.objects if o.type=='MESH'))
-    pose(scene,'study',args.width)
+    pose(scene,'island',args.width)
     if args.save:
+        for screen in bpy.data.screens:
+            for area in screen.areas:
+                if area.type == 'VIEW_3D':
+                    space = area.spaces.active
+                    space.shading.color_type = 'VERTEX'
+                    space.region_3d.view_perspective = 'CAMERA'
+                    space.overlay.show_overlays = False
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'modeling/blender/auditorium.blend'),compress=True)
     if args.export:
@@ -100,11 +121,18 @@ def build():
             bpy.ops.export_scene.gltf(filepath=str(args.out/(col.name.lower()+'.glb')),
                 use_selection=True, export_format='GLB', export_vertex_color='ACTIVE',
                 export_animations=False, export_yup=True)
+    if 'plate' in args.views:
+        backdrop(g)
+        collections.update(g.finish())
     bpy.ops.mesh.primitive_plane_add(size=300, location=(0,0,-.015))
     mat = bpy.data.materials.new('Study floor')
     mat.diffuse_color = (.74,.63,.46,1)
     bpy.context.object.data.materials.append(mat)
     for view in args.views:
+        collections['Garden'].hide_render = view not in ('plate','island')
+        if 'Backdrop' in collections:
+            collections['Backdrop'].hide_render = view != 'plate'
+        bpy.context.object.location.z = -2.57 if view in ('plate','island') else -.015
         pose(scene,view,args.width)
         scene.render.filepath = str((args.out/(view+'.png')).resolve())
         bpy.ops.render.render(write_still=True)
