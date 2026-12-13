@@ -1,0 +1,17 @@
+{
+  "id": "004",
+  "name": "岳麓书院（院落群）",
+  "grade": "C",
+  "anchor": null,
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/yuelu-academy/README.md",
+  "state": "院落群索引",
+  "model": "未分栋",
+  "artReview": "未评",
+  "next": "区分院落与各屋脊，核对门前高差",
+  "integration": "已识别范围，不以院界代替建筑",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

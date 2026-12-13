@@ -181,3 +181,7 @@ Thumbs.db
 /test-results/
 /playwright-report/
 /build/
+
+# Keep private review copies and local lint results off GitHub.
+.ruff_cache/
+**/.private/

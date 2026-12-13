@@ -2,6 +2,20 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: './',
+  server: {
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key}',
+        '**/.git/**',
+        '**/.private/**',
+        '**/references/private/**',
+        '**/buildings/**/field-photos/**',
+        '**/buildings/inbox/**',
+      ],
+    },
+  },
   build: {
     rollupOptions: {
       output: {

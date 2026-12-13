@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>方寸湖大 · 实拍照片整理</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f2e6;
+        color: #25463c;
+        font:
+          16px/1.7 system-ui,
+          'Microsoft Yahei',
+          sans-serif;
+      }
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: clamp(28px, 6vw, 72px) 22px;
+      }
+      header {
+        letter-spacing: 0.23em;
+        font-weight: 650;
+        color: #a44023;
+        font-size: 14px;
+      }
+      h1 {
+        font:
+          600 clamp(26px, 6vw, 40px)/1.36 'Songti SC',
+          serif;
+        margin: 25px 0 10px;
+      }
+      p {
+        margin: 10px 0 20px;
+      }
+      strong {
+        color: #973315;
+      }
+      label,
+      a,
+      button {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        font: inherit;
+        padding: 9px 21px;
+        border: 1px solid #225440;
+        border-radius: 40px;
+        background: #225440;
+        color: #fffbe9;
+        text-decoration: none;
+      }
+      input {
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        position: absolute;
+      }
+      label:focus-within,
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #cb561c;
+        outline-offset: 3px;
+      }
+      button {
+        color: #225440;
+        background: none;
+        margin-left: 6px;
+      }
+      [disabled] {
+        opacity: 0.5;
+      }
+      #results {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+      }
+      article {
+        padding: 14px;
+        border-radius: 18px;
+        background: #fffdf6;
+        box-shadow: 0 5px 18px #263d2512;
+      }
+      img {
+        width: 100%;
+        height: 230px;
+        object-fit: contain;
+        display: block;
+        background: #e8e9da;
+        border-radius: 10px;
+      }
+      article p,
+      small {
+        font-size: 14px;
+        margin: 10px 0;
+      }
+      #status {
+        font-size: 14px;
+        margin: 24px 0 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>方寸湖大　/　实拍协作</header>
+      <h1>准备可公开的照片</h1>
+      <p>
+        选择自己拍的照片，浏览器会在本机重新生成 JPEG 副本，去掉原文件名和 EXIF
+        定位、设备等信息。这个页面不会联网、上传照片或改动原件。
+      </p>
+      <p>
+        <strong>请自己检查画面。</strong
+        >人脸、车牌、证件和敏感信息不会被自动遮挡。只把你愿意永久公开的副本上传到
+        GitHub。原片可保留在手机里。
+      </p>
+      <label>选择照片<input type="file" accept="image/*" multiple /></label>
+      <button type="button" id="clear">清空预览</button>
+      <div id="status" role="status">可多选。若手机格式无法读取，可用系统相册导出 JPEG 后再试。</div>
+      <section id="results"></section>
+    </main>
+    <script>
+      const pick = document.querySelector('input')
+      const clear = document.querySelector('#clear')
+      const statusLine = document.querySelector('#status')
+      const results = document.querySelector('#results')
+      const urls = new Set()
+      function reset() {
+        for (const url of urls) URL.revokeObjectURL(url)
+        urls.clear()
+        results.replaceChildren()
+        pick.value = ''
+        statusLine.textContent = '已清空本页预览，已保存的副本不受影响。'
+      }
+      clear.onclick = reset
+      async function copy(file, i, stamp) {
+        const input = URL.createObjectURL(file)
+        const card = document.createElement('article')
+        const canvas = document.createElement('canvas')
+        try {
+          const image = new Image()
+          image.src = input
+          await image.decode()
+          const { naturalWidth: w, naturalHeight: h } = image
+          const ratio = Math.min(1, 6144 / Math.max(w, h), Math.sqrt(14000000 / w / h))
+          canvas.width = Math.max(1, Math.round(w * ratio))
+          canvas.height = Math.max(1, Math.round(h * ratio))
+          const context = canvas.getContext('2d')
+          context.fillStyle = 'white'
+          context.fillRect(0, 0, canvas.width, canvas.height)
+          context.drawImage(image, 0, 0, canvas.width, canvas.height)
+          const jpg = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.96))
+          if (jpg?.type !== 'image/jpeg') throw new Error()
+          const out = URL.createObjectURL(jpg)
+          urls.add(out)
+          const preview = new Image()
+          preview.src = out
+          preview.alt = '第 ' + i + ' 张公开副本预览'
+          const size = document.createElement('p')
+          size.textContent =
+            '第 ' +
+            i +
+            ' 张　' +
+            canvas.width +
+            ' × ' +
+            canvas.height +
+            ' · ' +
+            (jpg.size / 1048576).toFixed(2) +
+            ' MB'
+          const link = document.createElement('a')
+          link.href = out
+          link.download = 'HNU-' + stamp + '-' + String(i).padStart(2, '0') + '.jpg'
+          link.textContent = '保存副本'
+          card.append(preview, size, link)
+        } catch {
+          card.textContent = '第 ' + i + ' 张无法读取，未创建副本。请尝试 JPEG 或 PNG。'
+        } finally {
+          canvas.width = canvas.height = 0
+          URL.revokeObjectURL(input)
+          results.append(card)
+        }
+      }
+      pick.onchange = async () => {
+        const files = [...pick.files]
+        if (!files.length) return
+        reset()
+        pick.disabled = clear.disabled = true
+        const stamp = crypto.getRandomValues(new Uint32Array(1))[0].toString(36)
+        for (let i = 0; i < files.length; i++) {
+          statusLine.textContent = '正在本机处理第 ' + (i + 1) + ' / ' + files.length + ' 张…'
+          await copy(files[i], i + 1, stamp)
+        }
+        pick.disabled = clear.disabled = false
+        statusLine.textContent = '已生成 ' + urls.size + ' 份副本。检查画面后，分别保存要上传的照片。'
+      }
+    </script>
+  </body>
+</html>

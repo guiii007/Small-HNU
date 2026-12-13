@@ -1,0 +1,17 @@
+{
+  "id": "003",
+  "name": "科学馆（校办公楼）",
+  "grade": "C",
+  "anchor": null,
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/science-hall/README.md",
+  "state": "候选建档",
+  "model": "未建模",
+  "artReview": "未评",
+  "next": "校核楼名与轮廓，补两翼转角和背面",
+  "integration": "未放置",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

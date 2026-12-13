@@ -1,0 +1,23 @@
+{
+  "id": "002",
+  "name": "老图书馆（特藏分馆）",
+  "grade": "B",
+  "anchor": {
+    "crs": "WGS84",
+    "lat": 28.18358365,
+    "lon": 112.9376158,
+    "source": "G61",
+    "approximate": true
+  },
+  "frontBearing": 92.3,
+  "heightDatum": null,
+  "reference": "references/buildings/old-library/README.md",
+  "state": "多视角分析",
+  "model": "待建，已确定相对位置与分体",
+  "artReview": "待渲染",
+  "next": "翼楼外墙、西侧低窗、连接体",
+  "integration": "有锚点",
+  "files": {},
+  "models": {},
+  "plates": {}
+}
