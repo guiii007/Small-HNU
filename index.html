@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#254838" />
+    <meta
+      name="description"
+      content="在方寸之间，漫游湖南大学南校区。走近大礼堂与老图书馆，切换日暮，在三维沙盘里看遍四面。"
+    />
+    <link rel="icon" href="./seal.svg" />
+    <title>方寸湖大 · 大礼堂 | Small HNU</title>
+    <script type="module" crossorigin src="./assets/index-hEaWpQmc.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CJjLByi8.css">
+  </head>
+  <body>
+    <main id="app" data-mode="art" data-time="day">
+      <div id="viewport" aria-label="大礼堂交互场景" tabindex="0" aria-describedby="instructions">
+        <div id="painting"></div>
+        <canvas id="weather" aria-hidden="true"></canvas>
+        <canvas id="world" hidden aria-label="三维建筑沙盘"></canvas>
+      </div>
+      <div class="shade"></div>
+
+      <header>
+        <h1 class="brand">
+          <span>方寸湖大<img src="./seal.svg" alt="" /></span>
+          <small lang="en">Small HNU</small>
+        </h1>
+        <div class="tools">
+          <button class="round" id="time" aria-label="切换至暮色" data-icon="moon"></button>
+          <button
+            class="round"
+            id="sound"
+            aria-label="开启环境音"
+            aria-pressed="false"
+            data-icon="quiet"
+          ></button>
+          <button
+            class="round"
+            id="help"
+            aria-label="漫游指南"
+            aria-haspopup="dialog"
+            data-icon="help"
+          ></button>
+        </div>
+      </header>
+
+      <button id="marker" class="marker" aria-label="查看大礼堂介绍" aria-haspopup="dialog" hidden>
+        <span class="badge"
+          ><span data-icon="temple"></span><span class="label">大礼堂</span><span data-icon="right"></span
+        ></span>
+        <span class="stem"></span>
+      </button>
+
+      <button id="places" class="surface" aria-haspopup="dialog" aria-label="选择南校区地点">
+        <span data-icon="map"></span><span class="desktop-place">南校区</span><span>选地点</span
+        ><span data-icon="down"></span>
+      </button>
+      <nav class="modes surface" aria-label="展示模式">
+        <button id="art" aria-pressed="true"><span data-icon="painting"></span>插画漫游</button>
+        <button id="model" aria-pressed="false"><span data-icon="box"></span>3D 沙盘</button>
+      </nav>
+      <div class="camera">
+        <button class="round" id="home" aria-label="恢复默认视角" data-icon="home"></button>
+        <div class="zooms surface">
+          <button id="plus" aria-label="放大" data-icon="plus"></button>
+          <button id="minus" aria-label="缩小" data-icon="minus"></button>
+        </div>
+      </div>
+      <footer>
+        <a
+          class="attribution"
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.openstreetmap.org/copyright"
+          >© OpenStreetMap contributors</a
+        >
+      </footer>
+      <div class="status surface" id="status" role="status" hidden></div>
+      <p id="instructions" class="sr-only">
+        拖动探索，滚轮或双指缩放。沙盘中左键旋转、右键平移。键盘方向键移动，沙盘中按住 Shift
+        配合方向键平移，加减号缩放，Home 复位，回车查看建筑。
+      </p>
+    </main>
+
+    <dialog id="details" aria-labelledby="detail-title">
+      <form method="dialog"><button class="close" aria-label="关闭介绍" data-icon="close"></button></form>
+      <span class="kicker">湖大建筑志 <b>·</b> <span id="detail-no">001</span></span>
+      <h2 id="detail-title">大礼堂</h2>
+      <p id="description"></p>
+      <button id="closer" hidden><span data-icon="plus"></span>单独看这栋</button>
+      <div class="rule">三维看建筑</div>
+      <div class="views">
+        <button data-view="front"><span data-icon="temple"></span>看正面</button>
+        <button data-view="side"><span data-icon="side"></span>看侧面</button>
+        <button data-view="top"><span data-icon="layers"></span>看屋顶</button>
+      </div>
+      <small class="note">建筑依公开资料复原，局部构件与周边景观为艺术化推测。</small>
+    </dialog>
+
+    <dialog id="destinations" aria-labelledby="dest-title">
+      <form method="dialog">
+        <button class="close" aria-label="关闭地点列表" data-icon="close"></button>
+      </form>
+      <span class="kicker">湖南大学　·　南校区</span>
+      <h2 id="dest-title">想去哪里？</h2>
+      <div class="dest-list">
+        <button data-destination="001">
+          <img alt="" width="98" height="69" /><span
+            ><strong>大礼堂</strong><small>碧瓦下的朱红门廊</small></span
+          ><span data-icon="right"></span>
+        </button>
+        <button data-destination="002">
+          <img alt="" width="98" height="69" /><span
+            ><strong>老图书馆</strong><small>红砖长窗的特藏分馆</small></span
+          ><span data-icon="right"></span>
+        </button>
+        <button data-destination="campus">
+          <img alt="" width="98" height="69" /><span
+            ><strong>两楼同览</strong><small>沿着步道，从礼堂到特藏</small></span
+          ><span data-icon="right"></span>
+        </button>
+      </div>
+      <small class="note">插画和 3D 都能选地点。两楼位置依据公开地图估算，地坪与道路为艺术化示意。</small>
+    </dialog>
+
+    <dialog id="guide" aria-labelledby="guide-title">
+      <form method="dialog"><button class="close" aria-label="关闭指南" data-icon="close"></button></form>
+      <span class="kicker" lang="en">SMALL HNU</span>
+      <h2 id="guide-title">漫游指南</h2>
+      <dl>
+        <dt><span data-icon="painting"></span>插画漫游</dt>
+        <dd>
+          拖动画面，滚轮或双指缩放。点建筑看介绍，点月亮看灯亮起来。用左下角的「选地点」去另一栋楼。
+        </dd>
+        <dt><span data-icon="box"></span>3D 沙盘</dt>
+        <dd>单指或左键拖动旋转，双指或右键拖动平移。点击右侧定位键复位。</dd>
+        <dt><span data-icon="keys"></span>键盘</dt>
+        <dd>方向键移动或旋转，按住 Shift 平移。+ / − 缩放，Home 复位，Esc 关闭。</dd>
+      </dl>
+      <p class="note">
+        方寸湖大是非官方、非商业的个人校园数字艺术项目。插画基于原创三维模型，经 AI
+        辅助绘制。场景为艺术想象，不作导航用途。
+      </p>
+      <a
+        class="source"
+        target="_blank"
+        rel="noreferrer"
+        href="https://github.com/guiii007/Small-HNU/tree/work/references"
+        >资料与考证 <span data-icon="link"></span
+      ></a>
+    </dialog>
+  </body>
+</html>
