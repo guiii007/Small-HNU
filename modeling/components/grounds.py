@@ -115,3 +115,63 @@ def court(g):
         line(g, rng, side * 9.44, -36.2, 5, 5.31 * side, 0, 4.22, 7.67)
         line(g, rng, side * 31, -25.48, 2, 4.22 * side, 0, 8.61, 11.93)
     line(g, rng, -31, 25.44, 12, 5.7, 0, 8.8, 14.64)
+
+
+def precinct(g, plot):
+    """The shared garden replaces both display plinths, not either building."""
+    from .garden import beds
+    from .street import street
+
+    rng = Random(2026)
+    g.select("Precinct", "Ground")
+    plinth(g, 95, 145, 23, 14)
+    # The two buildings are the only fixed axes. This short stretch of asphalt,
+    # the paths and the planting are an illustrative reading of S01-6.
+    g.part("Walks")
+    paving(g, 0, 16, 54.2, 110, -0.077, CURB, 12)
+    paving(g, 0, 16, 53.61, 109.58, -0.073, ASPHALT, 12)
+    paving(g, 0, 32.91, 87.54, 5.4, -0.064, ASPHALT, 2.1)
+    paving(g, 0, -0.97, 42.5, 63.74, -0.052, CURB, 5.1)
+    paving(g, 0, -0.97, 41.7, 63.08, -0.039, STONE, 5)
+    paving(g, 0, -39.75, 7.6, 18.93, -0.038, "b87b51", 0.42)
+    for i in range(-5, 6):
+        g.block(0.58 * i, -35.38, -0.03, 0.29, 4.47, 0.024, "f1e3c4")
+    for s in (-1, 1):
+        for i in range(-7, 8):
+            g.block(23.71 * s, i * 3.88, -0.052, 0.114, 1.91, 0.018, "eadcc7")
+        for i in range(16):
+            g.block(s * 15.03, 1.62 - i * 1.92, -0.029, 6.12, 0.063, 0.016, "a7977b")
+    for i in range(7):
+        g.block(0, -28.02 - i * 0.67, -0.014, 20.55, 0.613, 0.009, tint(STONE, rng.uniform(0.92, 1.05)))
+    beds(g, rng)
+    street(g, rng)
+    with g.frame((plot["x"], plot["y"], plot["z"]), plot["yaw"] * pi / 180):
+        paving(g, 0, -1.33, 76.5, 48.05, -0.081, ASPHALT, 7)
+        allee(g, rng)
+        for s in (-1, 1):
+            line(g, rng, 9.12 * s, -36.77, 5, 6.17 * s, 0, 5.88, 10.3, False)
+            line(g, rng, 31 * s, -25.7, 2, 5.55 * s, 0, 6, 10.3)
+    # Clear sightlines along the axis and between the buildings.
+    for side in (-1, 1):
+        line(g, rng, side * 30, -33, 12, 0, 5.31, 5.27, 9.81, False)
+        line(g, rng, side * 39.57, -34, 21, 0, 5.54, 6.54, 12.31, False)
+        line(g, rng, side * 10.7, -42.71, 5, side * 6.27, 0, 6.6, 11.1, False)
+        for j in range(4):
+            tree(
+                g,
+                rng,
+                side * (13.3 + 5.94 * j),
+                28.15,
+                rng.uniform(4.2, 7.7),
+                ["lime", "maple", "ginkgo", "laurel"][j],
+            )
+        g.part("Links")
+        for i in range(6):
+            shrub(g, rng, 27.93 * side, -23 + i * 9.77, rng.uniform(1.2, 2.1))
+    for x, y, a, c in [
+        (-4, 34, -0.88, "e4af43"),
+        (-5, 33.73, -1.31, "fbebc7"),
+        (11, 32.1, 0.63, "b05228"),
+        (15, 36.1, 2.01, "247c88"),
+    ]:
+        walker(g, rng, x, y, a, c, "34404d")

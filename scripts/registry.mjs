@@ -1,6 +1,7 @@
 /** Generate the public directory from per-building records. No image paths from fieldwork are published here. */
 import { access, readFile, readdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { place } from '../src/data/location.js'
 
 const check = process.argv.includes('--check')
 async function output(file, content) {
@@ -9,6 +10,8 @@ async function output(file, content) {
 }
 const names = (await readdir('buildings')).filter((s) => /^\d{3}-/.test(s)).sort()
 const seen = new Set()
+const plots = {}
+const origin = JSON.parse(await readFile('buildings/001-auditorium/asset.json', 'utf8'))
 const directory = []
 const rows = []
 const photos = await readFile('buildings/PHOTO_LOG.md', 'utf8')
@@ -26,6 +29,7 @@ for (const key of names) {
     await access(path)
   }
   const anchor = a.anchor
+  if (anchor) plots[a.id] = place(origin, a)
   if (anchor) {
     assert.equal(anchor.crs, 'WGS84')
     assert.ok(Number.isFinite(a.frontBearing) && anchor.approximate && anchor.source)
@@ -108,4 +112,5 @@ await output(
   'BUILDING_REGISTRY.md',
   [header, ...directory, '', legend, ...rows, '', footer, ''].join('\n'),
 )
+await output('src/data/placements.json', JSON.stringify(plots, null, 2) + '\n')
 console.log(names.length, check ? '栋档案及链接已核对' : '栋档案与总表已生成')

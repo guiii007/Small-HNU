@@ -15,8 +15,13 @@ WGS84 外包框中点约 112.93762°E、28.18358°N，朝向约 92.3°（从真�
 - [景观](../../modeling/components/grounds.py)
 - [检查图](../../renders/002-old-library/study.webp)
 - [绘制底图](../../renders/002-old-library/plate.png)
+- [插画原稿](../../modeling/art/002-old-library)
 - [GLB · building](../../public/models/library.glb)
 - [GLB · garden](../../public/models/court.glb)
 - [GLB · motion](../../public/models/library-motion.glb)
+- [插画 · day](../../public/assets/library-day.webp)
+- [插画 · day-tall](../../public/assets/library-day-tall.webp)
+- [插画 · dusk](../../public/assets/library-dusk.webp)
+- [插画 · dusk-tall](../../public/assets/library-dusk-tall.webp)
 
 资产路径、地理锚点和完成度在 [asset.json](asset.json) 维护。修改后运行 `npm run registry` 更新本页及总表。

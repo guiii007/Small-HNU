@@ -16,6 +16,7 @@
     "test:browser": "node tests/prepare.mjs && node tests/browser.mjs",
     "standalone": "node scripts/standalone.mjs",
     "art": "node modeling/scripts/art.mjs",
+    "thumbs": "node modeling/scripts/thumbs.mjs",
     "archive": "node modeling/scripts/archive.mjs",
     "registry": "node scripts/registry.mjs",
     "photos": "node scripts/photos.mjs",

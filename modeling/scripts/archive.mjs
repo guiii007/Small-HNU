@@ -3,7 +3,14 @@ import sharp from 'sharp'
 import { copyFile, mkdir } from 'node:fs/promises'
 
 const id = process.argv[2] ?? '001'
-if (!['001', '002'].includes(id)) throw Error('Choose building 001 or 002')
+if (id === 'campus') {
+  await mkdir('renders/campus', { recursive: true })
+  for (const view of ['island', 'plan']) {
+    await copyFile(`build/precinct-${view}.png`, `renders/campus/${view}.png`)
+  }
+  process.exit(0)
+}
+if (!['001', '002'].includes(id)) throw Error('Choose building 001, 002 or campus')
 const prefix = id === '002' ? 'library-' : ''
 const output = id === '002' ? 'renders/002-old-library' : 'renders'
 await mkdir(output, { recursive: true })

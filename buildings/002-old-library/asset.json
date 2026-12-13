@@ -14,7 +14,7 @@
   "reference": "references/buildings/old-library/README.md",
   "state": "单栋已归档",
   "model": "外观与轻量版，侧翼窗列暂估",
-  "artReview": "五视角复核，已修正连廊穿檐",
+  "artReview": "五视角已修穿檐，昼暮横竖构图已核",
   "next": "翼楼外墙、西侧低窗、连接体",
   "integration": "有锚点",
   "files": {
@@ -23,12 +23,18 @@
     "色板": "modeling/components/paint.py",
     "景观": "modeling/components/grounds.py",
     "检查图": "renders/002-old-library/study.webp",
-    "绘制底图": "renders/002-old-library/plate.png"
+    "绘制底图": "renders/002-old-library/plate.png",
+    "插画原稿": "modeling/art/002-old-library"
   },
   "models": {
     "building": "models/library.glb",
     "garden": "models/court.glb",
     "motion": "models/library-motion.glb"
   },
-  "plates": {}
+  "plates": {
+    "day": "assets/library-day.webp",
+    "day-tall": "assets/library-day-tall.webp",
+    "dusk": "assets/library-dusk.webp",
+    "dusk-tall": "assets/library-dusk-tall.webp"
+  }
 }
