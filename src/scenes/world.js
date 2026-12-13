@@ -90,7 +90,9 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     version = 0
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: true })
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  // One shadow lookup for each supersampled pixel. Reuse the depth map
+  // while orbiting and reserve the soft contact shadow for the base.
+  renderer.shadowMap.type = THREE.BasicShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.setClearColor(0x000000, 0)
   canvas.addEventListener('webglcontextlost', onLoss)
@@ -149,6 +151,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
 
   // Fetch before switching. A later navigation may safely discard the result.
   async function stage(id) {
+    if (gl.isContextLost()) throw new Error('WebGL context lost')
     if (id === activeId && detail) return () => {}
     const next = await assemble(id, true)
     return () => {

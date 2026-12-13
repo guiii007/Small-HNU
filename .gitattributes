@@ -1,0 +1,18 @@
+# Registry generation compares exact UTF-8 strings on Windows and Linux.
+* text=auto
+*.md text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.glb binary
+*.blend binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.heic binary
+*.ttf binary

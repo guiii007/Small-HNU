@@ -1,7 +1,10 @@
 /** Produce a single offline HTML file for browsers without a local HTTP server. */
 import { build } from 'vite'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
+import { audit, illustrations, models } from './check-build.mjs'
+
+await audit('public')
 const built = await build({
   configFile: false,
   base: './',
@@ -18,15 +21,8 @@ async function data(file, mime) {
   return 'data:' + mime + ';base64,' + (await readFile('public/' + file)).toString('base64')
 }
 const resources = {}
-for (const [dir, mime] of [
-  ['assets', 'image/webp'],
-  ['models', 'model/gltf-binary'],
-]) {
-  for (const file of await readdir('public/' + dir)) {
-    const path = dir + '/' + file
-    resources[path] = await data(path, mime)
-  }
-}
+for (const file of illustrations) resources[file] = await data(file, 'image/webp')
+for (const file of models) resources[file] = await data(file, 'model/gltf-binary')
 const licenses = await Promise.all(
   ['THIRD_PARTY_NOTICES.txt', 'fonts/OFL.txt'].map((file) => readFile('public/' + file, 'utf8')),
 )

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/check-build.mjs public && vite build && node scripts/check-build.mjs dist",
     "preview": "vite preview",
     "models": "node modeling/scripts/pack.mjs",
     "test": "node scripts/registry.mjs --check && node --test tests/*.test.mjs",
