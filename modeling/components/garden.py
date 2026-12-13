@@ -226,7 +226,7 @@ def grove(g, rng):
         )
 
 
-def backdrop(g):
+def backdrop(g, half_width=34, half_depth=46):
     """Off-stage woods for the wide illustration only."""
     g.select("Backdrop", "Ground")
     g.block(0, 0, -3.11, 276, 320, 2.96, "739537")
@@ -237,7 +237,7 @@ def backdrop(g):
         for j in range(-16, 17):
             x = 6.7 * i + rng.uniform(-2.71, 2.71)
             y = 6.74 * j + rng.uniform(-2.68, 2.68)
-            if abs(x) < 34 and abs(y) < 46 or abs(x) < 5.64:
+            if abs(x) < half_width and abs(y) < half_depth or abs(x) < 5.64:
                 continue
             # Cull areas far outside the projection of the plate.
             if abs(x * 0.83 + y * 0.56) > 83 or abs(-0.26 * x + 0.39 * y) > 62:

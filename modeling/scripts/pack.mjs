@@ -12,8 +12,14 @@ const io = new NodeIO()
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 
 await mkdir('public/models', { recursive: true })
-const names = process.argv.slice(2)
-for (const name of names.length ? names : ['auditorium', 'garden', 'motion']) {
+const options = {
+  '001': ['auditorium', 'garden', 'motion'],
+  '002': ['library', 'court', 'library-motion'],
+  campus: ['precinct', 'precinct-motion'],
+}
+const key = process.argv[2] ?? '001'
+if (!Object.hasOwn(options, key)) throw Error('Choose 001, 002 or campus')
+for (const name of options[key]) {
   const source = resolve('build', name + '.glb')
   const target = resolve('public/models', name + '.glb')
   const doc = await io.read(source)

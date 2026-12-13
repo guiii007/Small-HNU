@@ -14,6 +14,8 @@ from components.mesh import Studio
 from components.motion import MotionStudio
 from components.auditorium import auditorium
 from components.garden import garden, backdrop
+from components.library import library
+from components.grounds import court
 
 
 def configure(scene):
@@ -62,8 +64,19 @@ VIEWS = {
 }
 
 
-def pose(scene, view, width):
-    a, e, span, z, ratio = VIEWS[view]
+LIBRARY_VIEWS = {
+    "east": (0, 0.08, 74, 8.94, 2.1),
+    "south": (-90, 3, 44, 8.48, 1.4),
+    "west": (180, 12, 77, 7.38, 1.9),
+    "study": (-27, 23, 85, 6.5, 1.62),
+    "plan": (0, 90, 70, 0, 1.63),
+    "island": (-24, 28, 125, 2.7, 1.56),
+    "plate": (-22, 27, 93, 4.1, 1.5),
+}
+
+
+def pose(scene, view, width, views=VIEWS):
+    a, e, span, z, ratio = views[view]
     a, e = math.radians(a), math.radians(e)
     target = Vector((0, 0, z))
     offset = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
@@ -105,6 +118,7 @@ def export_glb(col, out):
 
 def build():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--building", choices=["001", "002"], default="001")
     parser.add_argument("--views", nargs="+", choices=VIEWS, default=[])
     parser.add_argument("--width", type=int, default=1240)
     parser.add_argument("--samples", type=int, default=10)
@@ -117,12 +131,18 @@ def build():
     scene = bpy.context.scene
     configure(scene)
     scene.cycles.samples = args.samples
+    second = args.building == "002"
+    piece = library if second else auditorium
+    name = "library" if second else "auditorium"
+    views = LIBRARY_VIEWS if second else VIEWS
     g = Studio()
-    auditorium(g)
-    garden(g)
+    piece(g)
+    landscape = court if second else garden
+    ground_name = "Court" if second else "Garden"
+    landscape(g)
     collections = g.finish()
     print("Mesh triangles", sum(len(o.data.loop_triangles) for o in scene.objects if o.type == "MESH"))
-    pose(scene, "island", args.width)
+    pose(scene, "island", args.width, views)
     if args.save:
         for screen in bpy.data.screens:
             for area in screen.areas:
@@ -133,32 +153,37 @@ def build():
                     space.overlay.show_overlays = False
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(
-            filepath=str(ROOT / "modeling/blender/auditorium.blend"), compress=True
+            filepath=str(ROOT / "modeling/blender" / (name + ".blend")), compress=True
         )
     if args.export:
         for col in collections.values():
             export_glb(col, args.out)
     if "plate" in args.views:
-        backdrop(g)
+        backdrop(g, 45 if second else 34)
         collections.update(g.finish())
     bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -0.015))
     mat = bpy.data.materials.new("Study floor")
     mat.diffuse_color = (0.74, 0.63, 0.46, 1)
     bpy.context.object.data.materials.append(mat)
     for view in args.views:
-        collections["Garden"].hide_render = view not in ("plate", "island")
+        collections[ground_name].hide_render = view not in ("plate", "island")
         if "Backdrop" in collections:
             collections["Backdrop"].hide_render = view != "plate"
         bpy.context.object.location.z = -2.57 if view in ("plate", "island") else -0.015
-        pose(scene, view, args.width)
-        scene.render.filepath = str((args.out / (view + ".png")).resolve())
+        pose(scene, view, args.width, views)
+        scene.render.filepath = str(
+            (args.out / (("library-" if second else "") + view + ".png")).resolve()
+        )
         bpy.ops.render.render(write_still=True)
 
     if args.export:
         motion = MotionStudio()
-        auditorium(motion)
-        garden(motion)
-        export_glb(motion.finish()["Motion"], args.out)
+        piece(motion)
+        landscape(motion)
+        proxy = motion.finish()["Motion"]
+        if second:
+            proxy.name = "Library-motion"
+        export_glb(proxy, args.out)
 
 
 if __name__ == "__main__":

@@ -12,12 +12,23 @@
   "frontBearing": 92.3,
   "heightDatum": null,
   "reference": "references/buildings/old-library/README.md",
-  "state": "多视角分析",
-  "model": "待建，已确定相对位置与分体",
-  "artReview": "待渲染",
+  "state": "单栋已归档",
+  "model": "外观与轻量版，侧翼窗列暂估",
+  "artReview": "五视角复核，已修正连廊穿檐",
   "next": "翼楼外墙、西侧低窗、连接体",
   "integration": "有锚点",
-  "files": {},
-  "models": {},
+  "files": {
+    "模型源文件": "modeling/blender/library.blend",
+    "建筑": "modeling/components/library.py",
+    "色板": "modeling/components/paint.py",
+    "景观": "modeling/components/grounds.py",
+    "检查图": "renders/002-old-library/study.webp",
+    "绘制底图": "renders/002-old-library/plate.png"
+  },
+  "models": {
+    "building": "models/library.glb",
+    "garden": "models/court.glb",
+    "motion": "models/library-motion.glb"
+  },
   "plates": {}
 }
