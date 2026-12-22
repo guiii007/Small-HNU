@@ -10,11 +10,16 @@ if (id === 'campus') {
   }
   process.exit(0)
 }
-if (!['001', '002'].includes(id)) throw Error('Choose building 001, 002 or campus')
-const prefix = id === '002' ? 'library-' : ''
-const output = id === '002' ? 'renders/002-old-library' : 'renders'
+const cameras = ['west', 'south', 'east', 'plan', 'study']
+const jobs = {
+  '001': ['', 'renders', cameras],
+  '002': ['library-', 'renders/002-old-library', cameras],
+  '005': ['pavilion-', 'renders/005-chuixiang', ['front', 'side', 'rear', 'plan', 'study', 'bridge']],
+}
+if (!Object.hasOwn(jobs, id)) throw Error('Choose 001, 002, 005 or campus')
+const [prefix, output, views] = jobs[id]
 await mkdir(output, { recursive: true })
-for (const name of ['west', 'south', 'east', 'plan', 'study']) {
+for (const name of views) {
   await sharp(`build/${prefix}${name}.png`)
     .webp({ lossless: true, effort: 5 })
     .toFile(`${output}/${name}.webp`)

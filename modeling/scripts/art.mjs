@@ -1,10 +1,10 @@
 /** Encode one building's four approved paintings without cropping or reprojection. */
 import sharp from 'sharp'
 import { mkdir, readFile } from 'node:fs/promises'
-const dirs = { '001': '001-auditorium', '002': '002-old-library' }
+const dirs = { '001': '001-auditorium', '002': '002-old-library', '005': '005-chuixiang' }
 const id = process.argv[2] ?? '001'
 const key = dirs[id]
-if (!key && id !== 'campus') throw Error('Choose building 001, 002 or campus')
+if (!key && id !== 'campus') throw Error('Choose building 001, 002, 005 or campus')
 const asset = key ? JSON.parse(await readFile('buildings/' + key + '/asset.json', 'utf8')) : null
 const source = asset?.files['插画原稿'] ?? 'modeling/art/campus'
 const plates = asset?.plates ?? (await import('../../src/data/campus.js')).images

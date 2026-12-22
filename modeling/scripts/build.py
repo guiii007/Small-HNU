@@ -16,6 +16,8 @@ from components.auditorium import auditorium
 from components.garden import garden, backdrop
 from components.library import library
 from components.grounds import court
+from components.pavilion import pavilion
+from components.lotus import pond
 
 
 def configure(scene):
@@ -75,6 +77,23 @@ LIBRARY_VIEWS = {
 }
 
 
+PAVILION_VIEWS = {
+    "front": (0, 2, 11.6, 3.75, 1.31),
+    "side": (90, 9, 12, 3.54, 1.32),
+    "rear": (180, 4, 12, 3.66, 1.35),
+    "plan": (0, 90, 8.94, 0, 1.1),
+    "study": (29, 21, 11.51, 3.4, 1.29),
+    "bridge": (81, 8, 17.9, 2.87, 1.7),
+    "island": (32, 32, 47, 1.08, 1.42),
+    "plate": (29, 25, 17.9, 3.06, 1.5),
+}
+ASSETS = {
+    "001": ("auditorium", auditorium, garden, "Garden", VIEWS),
+    "002": ("library", library, court, "Court", LIBRARY_VIEWS),
+    "005": ("pavilion", pavilion, pond, "Pond", PAVILION_VIEWS),
+}
+
+
 def pose(scene, view, width, views=VIEWS):
     a, e, span, z, ratio = views[view]
     a, e = math.radians(a), math.radians(e)
@@ -118,8 +137,8 @@ def export_glb(col, out):
 
 def build():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--building", choices=["001", "002"], default="001")
-    parser.add_argument("--views", nargs="+", choices=VIEWS, default=[])
+    parser.add_argument("--building", choices=ASSETS, default="001")
+    parser.add_argument("--views", nargs="+", default=[])
     parser.add_argument("--width", type=int, default=1240)
     parser.add_argument("--samples", type=int, default=10)
     parser.add_argument("--out", type=Path, default=ROOT / "build")
@@ -131,14 +150,12 @@ def build():
     scene = bpy.context.scene
     configure(scene)
     scene.cycles.samples = args.samples
-    second = args.building == "002"
-    piece = library if second else auditorium
-    name = "library" if second else "auditorium"
-    views = LIBRARY_VIEWS if second else VIEWS
+    name, piece, landscape, ground_name, views = ASSETS[args.building]
+    for v in args.views:
+        if v not in views:
+            parser.error(f"Unknown view {v}, choose from {list(views)}")
     g = Studio()
     piece(g)
-    landscape = court if second else garden
-    ground_name = "Court" if second else "Garden"
     landscape(g)
     collections = g.finish()
     print("Mesh triangles", sum(len(o.data.loop_triangles) for o in scene.objects if o.type == "MESH"))
@@ -158,21 +175,27 @@ def build():
     if args.export:
         for col in collections.values():
             export_glb(col, args.out)
-    if "plate" in args.views:
-        backdrop(g, 45 if second else 34)
+    if "plate" in args.views and args.building != "005":
+        backdrop(g, 45 if args.building == "002" else 34)
         collections.update(g.finish())
     bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -0.015))
     mat = bpy.data.materials.new("Study floor")
     mat.diffuse_color = (0.74, 0.63, 0.46, 1)
     bpy.context.object.data.materials.append(mat)
     for view in args.views:
-        collections[ground_name].hide_render = view not in ("plate", "island")
+        collections[ground_name].hide_render = view not in ("plate", "island", "bridge")
         if "Backdrop" in collections:
             collections["Backdrop"].hide_render = view != "plate"
-        bpy.context.object.location.z = -2.57 if view in ("plate", "island") else -0.015
+        bpy.context.object.location.z = -2.57 if view in ("plate", "island", "bridge") else -0.015
         pose(scene, view, args.width, views)
+        if view == "bridge":
+            scene.camera.location.y -= 3.65
+        if args.building == "005":
+            for obj in collections[ground_name].objects:
+                if obj.name.startswith(("Canopy", "Tree trunks", "Garden shrubs")):
+                    obj.hide_render = view == "bridge"
         scene.render.filepath = str(
-            (args.out / (("library-" if second else "") + view + ".png")).resolve()
+            (args.out / ((name + "-" if args.building != "001" else "") + view + ".png")).resolve()
         )
         bpy.ops.render.render(write_still=True)
 
@@ -181,8 +204,8 @@ def build():
         piece(motion)
         landscape(motion)
         proxy = motion.finish()["Motion"]
-        if second:
-            proxy.name = "Library-motion"
+        if args.building != "001":
+            proxy.name = name.title() + "-motion"
         export_glb(proxy, args.out)
 
 

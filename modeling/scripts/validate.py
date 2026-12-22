@@ -1,4 +1,4 @@
-"""Reopen the two editable scene files, check geometry without saving anything."""
+"""Reopen the editable scene files, check geometry without saving anything."""
 
 from pathlib import Path
 import bpy
@@ -39,5 +39,9 @@ def check(name, collections):
     print(f"Validated {name}.blend with {checked} editable meshes and no external files")
 
 
-for basename, pair in [("auditorium", ("Auditorium", "Garden")), ("library", ("Library", "Court"))]:
+for basename, pair in [
+    ("auditorium", ("Auditorium", "Garden")),
+    ("library", ("Library", "Court")),
+    ("pavilion", ("Pavilion", "Pond")),
+]:
     check(basename, pair)

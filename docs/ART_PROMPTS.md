@@ -76,3 +76,23 @@ Relight my FIRST image only, which is our illustrated campus map of both Hunan U
 ```
 
 切换图块的明暗版本时保留原投影。用 `npm run art -- campus` 重新编码这一个区域，再运行 `npm run thumbs`，检查两组轮廓、道路与标签的相对位置。单栋原画独立保存。
+
+## 005 吹香亭
+
+[渲染底图](../renders/005-chuixiang/plate.png)与 001 日景决定机位和画风。先画横版日景，再由它扩展竖幅、参考 001 暮景绘制横版暮景。最后以竖幅日景和横幅暮景校正竖幅暮景。实拍未输入绘制工具。下列为生成时使用的指令，结果已在[原稿目录](../modeling/art/005-chuixiang)归档。
+
+### day
+
+Create a 3:2 landscape (1536×1024) jewel-like micro pixel art game environment. Use FIRST image as the EXACT geometry, camera and composition of the finished picture. Replace its coarse polygons with highly intricate hand placed tiny pixel clusters, like our SECOND reference artwork in rendering style and color only. Never copy the second building. Keep the first building exactly: one little OPEN pale stone Chinese lakeside pavilion, elegant hexagonal blue-grey tiled roof, six rising swoops edged in patinated jade green, tiny finial, dark timber lintels, light stone pillars with EMPTY gaps, low pierced balustrade, stone table, stools, solid hexagonal stone base in water. One single straight grey stone arched footbridge with little steps and low pale rails extends diagonally from the pavilion entrance to the lower left, end posts topped with tiny carved lions. Keep the composition centered including exact size of pavilion. China, Hunan University campus. Bright golden afternoon, warm highlights, canopy dappling the bridge, densely detailed woodland mostly green with a few gold and amber ginkgo trees. A luminous deep jade and turquoise pond with charming broken reflections of that roof and trees, pixel glints, rings and hundreds of floating lotus leaves, a few tiny pink flowers, a pair of small orange koi. Include two tiny students by the bridge entrance. Keep the stillness and intimate scale. Top-down axonometric, full bleed, fill ALL edges with foliage and pond, no sky, no vignette or backdrop. No additional architecture, no text, no signs, no markings, no UI, no frame. Sharp little pixel clusters at full zoom, fine retro 16-bit texture, not vector art, not polygonal, not blurry.
+
+### day-tall
+
+Outpaint our original detailed micro pixel art to VERTICAL 2:3 portrait 1024x1536. Keep the entire landscape artwork fit across the middle of the new canvas at full WIDTH, on a band from 28% to 72% of total height. Important: leave entire pavilion fully unchanged at 34% of canvas width, finial 36% down and waterline 62% down, and preserve exact original framing and roof shape, straight stone bridge, people, koi, trees, and lighting in the original region! Extend the top with lush and golden autumn woodland seen from above, the bottom with more of the campus footpath and foreground canopy with dappled sunlight. No new architecture or people or paths or water. Keep hand-crafted tiny pixel clusters crisp. Fill frame edge to edge, no border, no lettering, no UI, no sky.
+
+### dusk
+
+Recolour our FIRST landscape pixel artwork into blue-hour dusk. Keep 1536x1024 3:2 landscape, precisely identical composition, structure, proportions, placements, and camera crop. Every single element must stay exactly where it is including the two students. Change ONLY lighting and colors. Match the beautiful evening tones and micro pixel texture of the SECOND artwork, not its architecture. Indigo and petrol blue tree shadows, golden and burnt orange treetops. Warm amber lamp light from under the eaves inside the open pavilion and the post light next to the bridge casting sparkling warm broken reflections on deep blue rippling water. Glowing accents on roof edges, leave slate roof cool moonlit blue. A few tiny gold fireflies, lotus pads and ripples. Keep bridge clearly readable. No new objects, changes to architecture, signage, text or UI.
+
+### dusk-tall
+
+Make an identical VERTICAL 2:3 portrait (1024×1536) copy of our FIRST campus pixel illustration with ONLY a time of day change, to match the dusk colors and lighting of the SECOND. Use exactly the first image's framing, identical pixel placements and geometry of every object. The second image is the evening edition of the same location. Preserve the evening reflections on inky dark teal water and tiny lotus pads, indigo blue and russet trees, soft golden illumination inside the open pavilion, amber pools of light on the path and warm touch of light on the two students from the lamp. A few tiny fireflies. Crisp tiny pixel clusters throughout. No changes to scale or position. No text, no UI.
