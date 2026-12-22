@@ -35,6 +35,12 @@ const shots = new Set([
   'map-phone',
   'map-dusk',
   'map-phone-dusk',
+  'pavilion',
+  'pavilion-phone',
+  'pavilion-dusk',
+  'pavilion-phone-dusk',
+  'pavilion-model',
+  'pavilion-front',
 ])
 await mkdir('test-results', { recursive: true })
 if (save) await mkdir('renders/web', { recursive: true })
@@ -153,7 +159,7 @@ let server
 try {
   if (offline) {
     await page.context().setOffline(true)
-    await page.setContent(await readFile('build/Small-HNU.html', 'utf8'))
+    await page.setContent(await readFile('build/Small-HNU.html', 'utf8'), { timeout: 120000 })
   } else {
     if (!url)
       server = await preview({
@@ -386,6 +392,46 @@ try {
   await pressed('#art')
   assert.equal(await $('#marker-002').isVisible(), false)
   console.log('PASS two-site paintings, tap coordinates, neutral lane, zoomed hit and independent visit')
+  await choose('005')
+  await painted('day', '005')
+  const pond = await capture('pavilion')
+  await tapPainting(757, 550)
+  await story('005')
+  assert.match(await $('#description').innerText(), /双孔石桥/)
+  await click('#details .close')
+  await click('#time')
+  await painted('dusk', '005')
+  assert.ok(compare(pond, await capture('pavilion-dusk')) > 20)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await painted('dusk-tall', '005')
+  await capture('pavilion-phone-dusk')
+  await click('#time')
+  await painted('day-tall', '005')
+  await capture('pavilion-phone')
+  await tapPainting(515, 700)
+  await story('005')
+  await click('#details .close')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await painted('day', '005')
+  await click('#model')
+  await visibleModel('005')
+  await $('#status').waitFor({ state: 'hidden' })
+  const garden = await capture('pavilion-model')
+  if (!offline) assert.ok(['pavilion.glb', 'pond.glb', 'pavilion-motion.glb'].every((f) => loads.has(f)))
+  await page.mouse.click(720, 345)
+  await story('005')
+  await click('[data-view=front]')
+  await $('#status').waitFor({ state: 'hidden' })
+  const front = await capture('pavilion-front')
+  assert.ok(compare(garden, front) > 10)
+  await click('#plus')
+  assert.ok(compare(front, await capture('pavilion-detail')) > 5)
+  await click('#home')
+  await visibleModel('005')
+  assert.ok(compare(garden, await capture('pavilion-reset')) < 2)
+  await choose('001')
+  await visibleModel('001')
+  console.log('PASS pavilion paintings, touch, 3D picking, close zoom, reset and return')
   if (offline) assert.equal(loads.size, 0)
   assert.deepEqual(errors, [])
   console.log(

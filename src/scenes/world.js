@@ -25,6 +25,12 @@ export function cameraPose(name, ratio, id = '001') {
       side: [-90, 5, 44, 33, 9.2],
       top: [0, 89.99, 77, 48, 0],
     },
+    '005': {
+      home: phone ? [21, 40, 40, 43, 1.1] : [32, 30, 43, 30, 1.1],
+      front: [0, 3, 10.2, 10.4, 3.6],
+      side: [90, 7, 10.4, 10.4, 3.6],
+      top: [0, 89.99, 10, 10, 0],
+    },
     campus: {
       home: phone ? [13, 48, 127, 153, 4] : [58, 34, 186, 117, 2.8],
     },
@@ -168,12 +174,16 @@ export function world(canvas, onFrame, onLoss, onReduced) {
       scene.add(next.root)
       shadowView = undefined
       const both = id === 'campus'
-      const size = both ? 100 : 60
+      const pond = id === '005'
+      const size = both ? 100 : pond ? 22 : 60
+      sun.shadow.normalBias = pond ? 0.014 : 0.048
       const [sx, sz, z] = both
         ? [95 / 64, 145 / 89.6, -23]
         : id === '002'
           ? [89 / 64, 72 / 89.6, 4.5]
-          : [1, 1, 1]
+          : pond
+            ? [28 / 64, 30 / 89.6, 0]
+            : [1, 1, 1]
       contact.scale.set(sx, sz, 1)
       contact.position.z = z
       sun.target.position.set(0, 0, both ? -23 : 0)
@@ -277,12 +287,13 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     canvas.dataset.quality = quick ? 'motion' : 'full'
     const pins = preview.span.map((plot) => {
       const library = plot.id === '002'
-      const pin = new THREE.Vector3(plot.x, library ? 19 : 22, -plot.y).project(camera)
-      const lift = library ? 9 : width / height < 0.79 ? 14 : 8.2
+      const pavilion = plot.id === '005'
+      const pin = new THREE.Vector3(plot.x, pavilion ? 7.5 : library ? 19 : 22, -plot.y).project(camera)
+      const lift = pavilion ? 0.45 : library ? 9 : width / height < 0.79 ? 14 : 8.2
       const offset = (lift * Math.sin(el) * width) / span
       return { id: plot.id, x: ((pin.x + 1) * width) / 2, y: ((1 - pin.y) * height) / 2 - offset }
     })
-    onFrame(pins, span <= 14, span >= maxSpan, preset)
+    onFrame(pins, span <= minSpan(), span >= maxSpan, preset)
   }
   // Only camera changes redraw the scene. The sun's depth map is reused while orbiting.
   function draw() {
@@ -313,6 +324,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     sky.intensity = night ? 1.04 : 1.83
     draw()
   }
+  const minSpan = () => (activeId === '005' ? 3 : 14)
   function reset(name = 'home') {
     preset = name
     modified = false
@@ -334,7 +346,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     renderer.setSize(width, height, false)
     if (!modified || !oldWidth) reset(preset)
     else {
-      span = clamp((span * width) / oldWidth, 14, maxSpan)
+      span = clamp((span * width) / oldWidth, minSpan(), maxSpan)
       draw()
     }
   }
@@ -343,6 +355,10 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     target.x -= unit * (dx * Math.cos(az) + dy * Math.sin(el) * Math.sin(az))
     target.y += unit * dy * Math.cos(el)
     target.z += unit * (dx * Math.sin(az) - dy * Math.sin(el) * Math.cos(az))
+    if (activeId === '005') {
+      target.clamp(new THREE.Vector3(-14, 0, -15), new THREE.Vector3(14, 9, 15))
+      return
+    }
     const minZ = activeId === 'campus' ? -95 : -48
     target.clamp(new THREE.Vector3(-46, 0, minZ), new THREE.Vector3(46, 25, 48))
   }
@@ -357,7 +373,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
   }
   function zoom(factor, origin) {
     modified = true
-    const next = clamp(span / factor, 14, maxSpan)
+    const next = clamp(span / factor, minSpan(), maxSpan)
     if (origin) {
       const ratio = next / span - 1
       pan((origin.x - width / 2) * ratio, (origin.y - height / 2) * ratio)

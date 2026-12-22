@@ -6,6 +6,7 @@ await mkdir('public/assets', { recursive: true })
 for (const [name, source] of [
   ['hall', 'modeling/art/day.png'],
   ['library', 'modeling/art/002-old-library/day.png'],
+  ['pavilion', 'modeling/art/005-chuixiang/day.png'],
   ['campus', 'modeling/art/campus/day.png'],
 ]) {
   await sharp(source)

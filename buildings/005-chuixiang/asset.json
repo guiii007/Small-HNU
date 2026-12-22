@@ -12,12 +12,29 @@
   "frontBearing": null,
   "heightDatum": null,
   "reference": "references/buildings/chuixiang/README.md",
-  "state": "实拍已核",
-  "model": "未建模",
-  "artReview": "待建模",
+  "state": "单栋可交互",
+  "model": "六角亭、双孔桥和荷池，含轻量版",
+  "artReview": "已校正台基与桥侧机位，昼暮横竖已核",
   "next": "桥轴绝对方位、檐底和石凳数量",
-  "integration": "有锚点，朝向待核",
-  "files": {},
-  "models": {},
-  "plates": {}
+  "integration": "独立插画与三维，有锚点，朝向待核",
+  "files": {
+    "模型源文件": "modeling/blender/pavilion.blend",
+    "建筑": "modeling/components/pavilion.py",
+    "景观": "modeling/components/lotus.py",
+    "检查图": "renders/005-chuixiang/study.webp",
+    "桥侧检查": "renders/005-chuixiang/bridge.webp",
+    "绘制底图": "renders/005-chuixiang/plate.png",
+    "插画原稿": "modeling/art/005-chuixiang"
+  },
+  "models": {
+    "building": "models/pavilion.glb",
+    "garden": "models/pond.glb",
+    "motion": "models/pavilion-motion.glb"
+  },
+  "plates": {
+    "day": "assets/pavilion-day.webp",
+    "day-tall": "assets/pavilion-day-tall.webp",
+    "dusk": "assets/pavilion-dusk.webp",
+    "dusk-tall": "assets/pavilion-dusk-tall.webp"
+  }
 }

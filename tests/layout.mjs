@@ -51,7 +51,8 @@ try {
     waitUntil: 'networkidle',
   })
   assert.equal(loads.filter((u) => u.endsWith('.webp')).length, 1, 'initial download is a single image')
-  for (const site of ['campus', '002', '001']) {
+  const sites = ['campus', '005', '002', '001']
+  for (const site of sites) {
     await page.click('#places')
     await page.click('[data-destination="' + site + '"]')
     for (const [width, height] of screens) {
@@ -103,7 +104,7 @@ try {
   assert.deepEqual(issues, [])
   console.log(
     'PASS',
-    screens.length * 3,
+    screens.length * sites.length,
     'layouts, no intersecting controls, correct marker count, single initial image, WebGL fallback',
   )
 } finally {

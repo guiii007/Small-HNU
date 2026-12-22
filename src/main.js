@@ -57,7 +57,7 @@ function position(el, id, x, y, hide, occupied) {
   el.hidden = true
   if (hide || x - w / 2 < 4 || x + w / 2 > innerWidth - 4 || y < 30) return
   let box
-  for (const offset of [0, 12, 24, 36, 44]) {
+  for (const offset of [0, 12, 24, 36, 44, 58, 72, 86, 100]) {
     const top = y + offset - h
     const bottom = y + offset + 6
     if (top < 5 || bottom > innerHeight - 6) continue
