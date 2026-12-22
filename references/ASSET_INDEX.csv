@@ -66,3 +66,10 @@ L58,图书馆资料候选,https://lib.hnu.edu.cn/,,湖南大学网站候选,未�
 L59,图书馆资料候选,https://www.lib.hnu.edu.cn/,,湖南大学网站候选,未知,网页,,www.lib 子域连接被拒,C,未见开放许可,否,待核,否,否,2026-12-13
 L60,图书馆资料候选,https://archives.hnu.edu.cn/,,湖南大学网站候选,未知,网页,,档案域名候选连接被拒，未作校史核实,C,未见开放许可,否,待核,否,否,2026-12-13
 G61,特藏分馆,https://www.openstreetmap.org/way/272516790/history/7,"https://api.openstreetmap.org/api/0.6/map?bbox=112.936,28.180,112.943,28.185",© OpenStreetMap contributors,way v7 2026-07-24,WGS84 矢量,,南北长约60米，双翼向东西伸展，中央西凸；与礼堂相距约55米为外包框中点距离,A,ODbL 1.0,依 ODbL,位置与比例,是,是,2026-12-13
+S01-14,吹香亭,https://cet.hnu.edu.cn/info/1135/11772.htm,https://cet.hnu.edu.cn/__local/5/15/41/83662577A18228576D744B72447_5463973F_54B16.jpg?e=.jpg,陈佳祺 / 湖大经贸学院,未见日期,航拍,1039×1838,六脊攒尖、桥向与亭面关系,A,未见开放许可,否,与实拍对照,是,是,2026-12-22
+S01-17,教学东楼候选,https://cet.hnu.edu.cn/info/1135/11772.htm,https://cet.hnu.edu.cn/__local/6/E2/9A/61BD58163A2BAAFCB7387ABEC30_655B2ED7_2918E.jpg?e=.jpg,陈佳祺 / 湖大经贸学院,未见日期,航拍,1080×575,楼层与实拍存在差异，待核,C,未见开放许可,否,与实拍对照,否,是,2026-12-22
+G62,吹香亭,https://www.openstreetmap.org/way/1557932309,https://www.openstreetmap.org/way/1557932309/history/1,© OpenStreetMap contributors,2026-09-10,公开地图,矢量,图上近似，非实测,B,ODbL 1.0,按许可,锚点或相邻关系,是,是,2026-12-22
+G63,教学东楼,https://www.openstreetmap.org/way/272516788,https://www.openstreetmap.org/way/272516788/history/6,© OpenStreetMap contributors,2026-07-24,公开地图,矢量,图上近似，非实测,B,ODbL 1.0,按许可,锚点或相邻关系,否,是,2026-12-22
+G64,马克思主义学院,https://www.openstreetmap.org/node/14045140475,https://www.openstreetmap.org/node/14045140475/history/2,© OpenStreetMap contributors,2026-09-10,公开地图,矢量,图上近似，非实测,B,ODbL 1.0,按许可,锚点或相邻关系,否,是,2026-12-22
+G65,力学楼,https://www.openstreetmap.org/way/314215553,https://www.openstreetmap.org/way/314215553/history/3,© OpenStreetMap contributors,2026-07-24,公开地图,矢量,图上近似，非实测,B,ODbL 1.0,按许可,锚点或相邻关系,否,是,2026-12-22
+G66,亭周水面,https://www.openstreetmap.org/way/1557932308,https://www.openstreetmap.org/way/1557932308/history/1,© OpenStreetMap contributors,2026-09-10,公开地图,矢量,图上近似，非实测,B,ODbL 1.0,按许可,锚点或相邻关系,是,是,2026-12-22

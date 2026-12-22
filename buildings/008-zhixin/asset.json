@@ -1,0 +1,17 @@
+{
+  "id": "008",
+  "name": "知心楼",
+  "grade": "B",
+  "anchor": null,
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/zhixin/README.md",
+  "state": "实拍已核",
+  "model": "未建模",
+  "artReview": "待建模",
+  "next": "主入口、全楼屋顶和端墙所属",
+  "integration": "暂不放置",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

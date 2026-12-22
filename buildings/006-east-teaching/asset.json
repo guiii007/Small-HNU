@@ -1,0 +1,23 @@
+{
+  "id": "006",
+  "name": "教学东楼",
+  "grade": "B",
+  "anchor": {
+    "crs": "WGS84",
+    "lon": 112.93839635,
+    "lat": 28.1848101,
+    "source": "G63",
+    "approximate": true
+  },
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/east-teaching/README.md",
+  "state": "实拍已核",
+  "model": "未建模",
+  "artReview": "待建模",
+  "next": "高处屋面、门廊数量和核对长边对应关系",
+  "integration": "有锚点，朝向待核",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

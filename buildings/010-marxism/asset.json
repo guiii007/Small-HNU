@@ -1,0 +1,17 @@
+{
+  "id": "010",
+  "name": "马克思主义学院",
+  "grade": "B",
+  "anchor": null,
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/marxism/README.md",
+  "state": "实拍已核",
+  "model": "未建模",
+  "artReview": "待建模",
+  "next": "后部突出体屋面、坡面搭接和地理轮廓",
+  "integration": "暂不放置",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

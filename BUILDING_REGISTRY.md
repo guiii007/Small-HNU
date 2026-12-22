@@ -10,6 +10,12 @@
 | [002 · 老图书馆（特藏分馆）](buildings/002-old-library/README.md) | [上传到 002-old-library](buildings/002-old-library/field-photos/) | 0 |
 | [003 · 科学馆（校办公楼）](buildings/003-science-hall/README.md) | [上传到 003-science-hall](buildings/003-science-hall/field-photos/) | 0 |
 | [004 · 岳麓书院（院落群）](buildings/004-yuelu-academy/README.md) | [上传到 004-yuelu-academy](buildings/004-yuelu-academy/field-photos/) | 0 |
+| [005 · 吹香亭](buildings/005-chuixiang/README.md) | [上传到 005-chuixiang](buildings/005-chuixiang/field-photos/) | 9 |
+| [006 · 教学东楼](buildings/006-east-teaching/README.md) | [上传到 006-east-teaching](buildings/006-east-teaching/field-photos/) | 15 |
+| [007 · 中国语言文学学院](buildings/007-chinese/README.md) | [上传到 007-chinese](buildings/007-chinese/field-photos/) | 22 |
+| [008 · 知心楼](buildings/008-zhixin/README.md) | [上传到 008-zhixin](buildings/008-zhixin/field-photos/) | 13 |
+| [009 · 第九寄宿舍（公共管理学院）](buildings/009-dormitory-nine/README.md) | [上传到 009-dormitory-nine](buildings/009-dormitory-nine/field-photos/) | 16 |
+| [010 · 马克思主义学院](buildings/010-marxism/README.md) | [上传到 010-marxism](buildings/010-marxism/field-photos/) | 22 |
 
 ## 开发进度
 
@@ -21,6 +27,12 @@
 | [002](buildings/002-old-library/STATUS.md) | B | 单栋可交互 | 外观与轻量版，侧翼窗列暂估 | 五视角已修穿檐，昼暮横竖构图已核 | 翼楼外墙、西侧低窗、连接体 | 单栋与联览均支持插画、三维 |
 | [003](buildings/003-science-hall/STATUS.md) | C | 候选建档 | 未建模 | 未评 | 校核楼名与轮廓，补两翼转角和背面 | 未放置 |
 | [004](buildings/004-yuelu-academy/STATUS.md) | C | 院落群索引 | 未分栋 | 未评 | 区分院落与各屋脊，核对门前高差 | 已识别范围，不以院界代替建筑 |
+| [005](buildings/005-chuixiang/STATUS.md) | A | 实拍已核 | 未建模 | 待建模 | 桥轴绝对方位、檐底和石凳数量 | 有锚点，朝向待核 |
+| [006](buildings/006-east-teaching/STATUS.md) | B | 实拍已核 | 未建模 | 待建模 | 高处屋面、门廊数量和核对长边对应关系 | 有锚点，朝向待核 |
+| [007](buildings/007-chinese/STATUS.md) | B | 实拍已核 | 未建模 | 待建模 | 背侧入口对应、屋面交接及与知心楼的相对方位 | 暂不放置 |
+| [008](buildings/008-zhixin/STATUS.md) | B | 实拍已核 | 未建模 | 待建模 | 主入口、全楼屋顶和端墙所属 | 暂不放置 |
+| [009](buildings/009-dormitory-nine/STATUS.md) | B | 实拍已核 | 未建模 | 待建模 | 内院折角、屋面和平面尺寸 | 暂不放置 |
+| [010](buildings/010-marxism/STATUS.md) | B | 实拍已核 | 未建模 | 待建模 | 后部突出体屋面、坡面搭接和地理轮廓 | 暂不放置 |
 
 - **A**　多方向证据充分，可细化主次构件。
 - **B**　主体可确认，先做有依据的部分。遮挡、背面与尺寸分别标注。

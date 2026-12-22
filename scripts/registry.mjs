@@ -29,19 +29,25 @@ for (const key of names) {
     await access(path)
   }
   const anchor = a.anchor
-  if (anchor) plots[a.id] = place(origin, a)
+  if (anchor && Number.isFinite(a.frontBearing)) plots[a.id] = place(origin, a)
   if (anchor) {
     assert.equal(anchor.crs, 'WGS84')
-    assert.ok(Number.isFinite(a.frontBearing) && anchor.approximate && anchor.source)
+    assert.ok(
+      (a.frontBearing === null || Number.isFinite(a.frontBearing)) &&
+        Number.isFinite(anchor.lat) &&
+        Number.isFinite(anchor.lon) &&
+        anchor.approximate &&
+        anchor.source,
+    )
   }
   const location = anchor
     ? 'WGS84 外包框中点约 ' +
       anchor.lon.toFixed(5) +
       '°E、' +
       anchor.lat.toFixed(5) +
-      '°N，朝向约 ' +
-      a.frontBearing +
-      '°（从真北顺时针），依据 ' +
+      '°N，' +
+      (a.frontBearing === null ? '朝向待核' : '朝向约 ' + a.frontBearing + '°（从真北顺时针）') +
+      '，依据 ' +
       anchor.source +
       '。'
     : '单体坐标和朝向待核。'

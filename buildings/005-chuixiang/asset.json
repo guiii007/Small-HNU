@@ -1,0 +1,23 @@
+{
+  "id": "005",
+  "name": "吹香亭",
+  "grade": "A",
+  "anchor": {
+    "crs": "WGS84",
+    "lon": 112.9364274,
+    "lat": 28.1845932,
+    "source": "G62",
+    "approximate": true
+  },
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/chuixiang/README.md",
+  "state": "实拍已核",
+  "model": "未建模",
+  "artReview": "待建模",
+  "next": "桥轴绝对方位、檐底和石凳数量",
+  "integration": "有锚点，朝向待核",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

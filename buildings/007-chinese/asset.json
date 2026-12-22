@@ -1,0 +1,17 @@
+{
+  "id": "007",
+  "name": "中国语言文学学院",
+  "grade": "B",
+  "anchor": null,
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/chinese/README.md",
+  "state": "实拍已核",
+  "model": "未建模",
+  "artReview": "待建模",
+  "next": "背侧入口对应、屋面交接及与知心楼的相对方位",
+  "integration": "暂不放置",
+  "files": {},
+  "models": {},
+  "plates": {}
+}

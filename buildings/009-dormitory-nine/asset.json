@@ -1,0 +1,17 @@
+{
+  "id": "009",
+  "name": "第九寄宿舍（公共管理学院）",
+  "grade": "B",
+  "anchor": null,
+  "frontBearing": null,
+  "heightDatum": null,
+  "reference": "references/buildings/dormitory-nine/README.md",
+  "state": "实拍已核",
+  "model": "未建模",
+  "artReview": "待建模",
+  "next": "内院折角、屋面和平面尺寸",
+  "integration": "暂不放置",
+  "files": {},
+  "models": {},
+  "plates": {}
+}
