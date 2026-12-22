@@ -1,0 +1,49 @@
+# 技术架构与返修方法
+
+[运行入口](../README.md) · [验收](QA.md) · [美术](ART_DIRECTION.md) · [档案](../BUILDING_REGISTRY.md)
+
+## 资产怎样走到网页
+
+1. 每栋的 `buildings/编号-名称/asset.json` 记录固定编号、锚点、入口方位、资料等级、未知项与源文件。`scripts/registry.mjs` 检查路径和 ID，生成每栋 README、总表、`src/data/placements.json`。`STATUS.md` 记录历次返修。拍摄证据由 F 编号索引，照片路径不从网页引用。
+2. `modeling/components/` 用 Python 生成几何、顶点色 Pigment 与材质。建筑、底座按集合独立，`MotionStudio` 用同一组位置重建简化版本。`build.py` 的 ASSETS 按 ID 选组件与机位。Blender 4.3.2、Cycles CPU、AgX、固定种子、正交相机。GLB 使用 +Y 向上。`pack.mjs` 依次去重、焊接、剔除无用数据和 Meshopt 压缩。保留原始颜色与法线，无需公网解码服务。
+3. 检查多视角之后，用同机位底图制作横、竖与日、暮插画。生成式绘制有差异，原稿保存在 `modeling/art/`。从原稿运行 `npm run art -- 005` 与 `npm run thumbs` 即可重建网页文件。绘画步骤独立于网站构建。
+4. `src/data/places.js` 登记地点、路径、集合名和缩略图。单栋描述、画面尺寸、标签和点击多边形在对应的 JS 中。`campus.js` 的 plotsInArt 表示当前联览包含的建筑。每栋只维护一份详细 GLB。`scripts/check-build.mjs` 从地点清单计算允许发布的文件，核验 public 与 dist，拒绝陌生文件和符号链接。`standalone.mjs` 从同一清单嵌入单文件资源。
+
+## 坐标、方向与高度
+
+- 统一 WGS84，锚点取已核对的外包框近似中点。`frontBearing` 表示从真北顺时针到入口向外方向的度数。Blender 单体 +Z 向上，入口朝局部 −Y。`location.js` 按校园所在纬度取经度每度 98180 米、纬度每度 110830 米，求相对东向和南向偏移并绕礼堂朝向旋转。这是小范围近似，禁止直接混用 GCJ-02。
+- 001 在原点，002 的局部平面坐标约 (−0.514, 54.774) 米，转 180°。若缺任一实测地坪高度暂令相对 z 为 0。Three.js 位置取 (x,z,−y)，旋转绕 Y 轴。005 只有亭心锚点，朝向留空，避免随意挂到两楼底座。没有实测高程、路径规划和 GPS 服务。
+- 联览重用单栋网格，另建 `precinct` 地面，避免庭院重叠。改一面墙通常只需重导该楼和运动模型。若改变位置、足迹或高差，运行 `npm run registry` 后检查 `precinct.py`、`grounds.py` 的步道、台阶、接触阴影和俯视净空，再重做受影响的图块。新增联览成员也须同步更新绘制脚本、两种构图和两种时段的热点。
+
+## 运行时
+
+- 原生 ES 模块、Vite、Three.js r180。`src/main.js` 协调模式、地点、时段、状态及弹窗，旧请求不能覆盖最近的选择。使用本地字体子集和 SVG 图标，音景由浏览器合成。
+- `painting.js` 首屏只加载当前一幅 WebP，宽高比小于 0.96 时选竖幅。`controls/map.js` 的 artFrame 利用轮廓计算初始比例与边界。点击先逆变换至原始像素，再做点在多边形内判断。多栋各有独立区域。注意漂移、超宽屏边缘和画幅切换。`air.js` 用低频画布表现落叶与萤光，响应减少动态效果设置。
+- `world.js` 按需加载 WebGL 2、GLTFLoader 和 MeshoptDecoder，按 URL 缓存源场景，浅克隆组装。轻量几何先显，详细模型就绪后替换。慢设备拖动时降低像素负载并用简模，静止后恢复细节。复用阴影贴图，拾取时保留底座对楼体的遮挡。单体检查视角隐藏庭院。没有 WebGL 2 时保留可用插画。联览只提供全景，选择楼体才进入单栋视角。
+
+## 重建和补充
+
+Windows 见首页。以下为仓库根目录 Bash 示例。`--save` 会覆盖同名工程，手工改过的工程先单独保留。仅检查渲染时删去 `--save --export`。不传 `--views` 可以只导出。默认 `build/` 保存中间文件，archive 要求该组机位齐全。
+
+```sh
+build_hnu() {
+  blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/build.py -- "$@"
+}
+build_hnu --building 001 --save --export --views west south east study plan --width 1240 --samples 18
+build_hnu --building 001 --views island plate --width 1430 --samples 8
+build_hnu --building 002 --save --export --views east south west study plan --width 1240 --samples 18
+build_hnu --building 002 --views island plate --width 1500 --samples 10
+build_hnu --building 005 --save --export --views plate island bridge front side rear study plan --width 1240 --samples 12
+npm run registry
+blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/precinct.py -- --export --views island plan --width 1350 --samples 8
+blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/precinct.py -- --views plate portrait --width 1380 --samples 8
+for id in 001 002 005 campus
+do
+  npm run models -- "$id"
+  npm run archive -- "$id"
+  npm run art -- "$id"
+done
+npm run thumbs
+```
+
+新增一栋时先建档和证据卡，保留未知值。复制与本栋接近的组件结构，在建模、验证、压缩、归档、插画、缩略图脚本中分别登记。给独立集合取稳定名字，运动版也须可用名字拆出建筑和底座。选定相机、缩放与平移边界，实测阴影覆盖、标签避让、缩略图、手机构图和拾取。补地点菜单、字体子集与许可说明，扩展单测、布局与交互脚本。最后更新进度和补拍表。
