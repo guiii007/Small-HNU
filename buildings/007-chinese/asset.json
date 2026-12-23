@@ -6,12 +6,30 @@
   "frontBearing": null,
   "heightDatum": null,
   "reference": "references/buildings/chinese/README.md",
-  "state": "实拍已核",
-  "model": "未建模",
-  "artReview": "待建模",
-  "next": "背侧入口对应、屋面交接及与知心楼的相对方位",
-  "integration": "暂不放置",
-  "files": {},
-  "models": {},
-  "plates": {}
+  "state": "单栋可交互",
+  "model": "四柱门廊、三拱窗、两端凸翼与前后院，含轻量版",
+  "artReview": "已修主坡穿翼，复核门廊题字及昼暮横竖画面",
+  "next": "背墙门棚对应、屋脊交接及与知心楼的相对方位",
+  "integration": "独立插画与三维，锚点和朝向待核",
+  "files": {
+    "模型源文件": "modeling/blender/literature.blend",
+    "建筑": "modeling/components/literature.py",
+    "景观": "modeling/components/quad.py",
+    "题字许可": "modeling/fonts/OFL.txt",
+    "检查图": "renders/007-chinese/study.webp",
+    "门廊检查": "renders/007-chinese/portal.webp",
+    "绘制底图": "renders/007-chinese/plate.png",
+    "插画原稿": "modeling/art/007-chinese"
+  },
+  "models": {
+    "building": "models/literature.glb",
+    "garden": "models/quad.glb",
+    "motion": "models/literature-motion.glb"
+  },
+  "plates": {
+    "day": "assets/literature-day.webp",
+    "day-tall": "assets/literature-day-tall.webp",
+    "dusk": "assets/literature-dusk.webp",
+    "dusk-tall": "assets/literature-dusk-tall.webp"
+  }
 }

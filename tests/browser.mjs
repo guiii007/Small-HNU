@@ -41,6 +41,13 @@ const shots = new Set([
   'pavilion-phone-dusk',
   'pavilion-model',
   'pavilion-front',
+  'literature',
+  'literature-phone',
+  'literature-dusk',
+  'literature-phone-dusk',
+  'literature-3d',
+  'literature-portal',
+  'literature-portal-phone',
 ])
 await mkdir('test-results', { recursive: true })
 if (save) await mkdir('renders/web', { recursive: true })
@@ -432,6 +439,48 @@ try {
   await choose('001')
   await visibleModel('001')
   console.log('PASS pavilion paintings, touch, 3D picking, close zoom, reset and return')
+  await click('#art')
+  await painted('day')
+  await choose('007')
+  await painted('day', '007')
+  const college = await capture('literature')
+  await click('#time')
+  await painted('dusk', '007')
+  assert.ok(compare(college, await capture('literature-dusk')) > 20)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await painted('dusk-tall', '007')
+  await capture('literature-phone-dusk')
+  await click('#time')
+  await painted('day-tall', '007')
+  await capture('literature-phone')
+  await tapPainting(445, 728)
+  await story('007')
+  assert.match(await $('#description').innerText(), /湖南大學第二院/)
+  await capture('literature-info')
+  await click('#portal')
+  await visibleModel('007')
+  await $('#status').waitFor({ state: 'hidden' })
+  await capture('literature-portal-phone')
+  assert.ok(await $('#plus').isEnabled())
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await visibleModel('007')
+  const entry = await capture('literature-portal')
+  await click('#home')
+  await visibleModel('007')
+  assert.ok(compare(entry, await capture('literature-3d')) > 10)
+  if (!offline)
+    assert.ok(['literature.glb', 'literature-motion.glb', 'quad.glb'].every((f) => loads.has(f)))
+  await page.mouse.click(720, 400)
+  await story('007')
+  await click('[data-view=side]')
+  await visibleModel('007')
+  await choose('002')
+  await visibleModel('002')
+  await click('#marker')
+  await story('002')
+  assert.equal(await $('#portal').isVisible(), false)
+  await click('#details .close')
+  console.log('PASS college art, phone plaque, courtyard, 3D pick, close-up and return')
   if (offline) assert.equal(loads.size, 0)
   assert.deepEqual(errors, [])
   console.log(

@@ -783,3 +783,28 @@ dt svg {
     height: 13px;
   }
 }
+
+#details[data-site='007'] h2 {
+  font-size: clamp(24px, 7.5vw, 35px);
+}
+#details[data-site='007'] .views {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+#portal {
+  background: #e6ecdf;
+  border-color: #87a391;
+}
+@media (max-width: 365px) {
+  .dest-list button[data-destination='007'] strong {
+    font-size: 14px;
+  }
+}
+@media (max-height: 740px) {
+  .dest-list {
+    gap: 7px;
+  }
+  .dest-list button img {
+    height: 52px;
+  }
+}

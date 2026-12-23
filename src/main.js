@@ -179,6 +179,8 @@ async function showModel(key = destination, view = 'home') {
 function openStory(id) {
   story = typeof id === 'string' ? id : destination === 'campus' ? '001' : destination
   const item = places[story]
+  byId('portal').hidden = story !== '007'
+  details.dataset.site = story
   byId('detail-title').textContent = item.name
   byId('detail-no').textContent = story
   byId('description').textContent = item.description

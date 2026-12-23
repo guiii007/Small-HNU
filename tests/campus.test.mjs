@@ -43,7 +43,7 @@ test('Both models use a consistent right handed frame and have a clear gap', asy
   assert.equal(place(origin, { ...origin, heightDatum: 3.4 }).z, 1.4)
 })
 
-for (const id of ['002', '005', 'campus']) {
+for (const id of ['002', '005', '007', 'campus']) {
   for (const [part, url] of Object.entries(places[id].assets)) {
     test(id + ' ' + part + ' has colored geometry and the required groups', async (t) => {
       const scene = await decode(url)
@@ -62,6 +62,27 @@ for (const id of ['002', '005', 'campus']) {
           id === 'campus' ? ['Precinct'] : [places[id].ground, places[id].mesh].sort(),
         )
         assert.ok(faces > 10000 && faces < 60000 && (await stat('public/' + url)).size < 900000)
+      } else if (id === '007') {
+        assert.equal(scene.children.length, 19)
+        if (part === 'building') {
+          assert.ok(faces > 150000 && faces < 175000)
+          assert.ok(
+            Math.abs(size.x - 72.08) < 0.12 &&
+              Math.abs(size.y - 13.36) < 0.12 &&
+              Math.abs(size.z - 24.28) < 0.12,
+          )
+          assert.ok((await stat('modeling/blender/literature.blend')).size > 1000000)
+          const plaque = scene.children.find((o) => o.name.endsWith('College_inscription'))
+          const bounds = new Box3().setFromObject(plaque, true)
+          const label = bounds.getSize(new Vector3())
+          assert.ok(
+            Math.abs(label.x - 4.128) < 0.01 && Math.abs(label.y - 0.638) < 0.01 && bounds.min.y > 11,
+          )
+          assert.ok(plaque.geometry.index.count > 300)
+        } else {
+          assert.ok(faces > 125000 && faces < 170000 && size.x > 96 && size.z > 68)
+          assert.ok(scene.getObjectByName('Shaded_badminton_court'))
+        }
       } else if (id === '005') {
         if (part === 'building') {
           assert.ok(faces > 70000 && faces < 90000 && scene.children.length === 10)
@@ -100,7 +121,7 @@ for (const id of ['002', '005', 'campus']) {
     })
   }
 }
-for (const id of ['002', '005'])
+for (const id of ['002', '005', '007'])
   test(id + ' compositions and study presets fit the viewport', async () => {
     const site = places[id]
     for (const [name, file] of Object.entries(site.images)) {
@@ -129,17 +150,24 @@ for (const id of ['002', '005'])
         assert.ok(x + u * initial > 0 && x + u * initial < w)
         assert.ok(y + v * initial > 0 && y + v * initial < h)
       }
-      for (const [view, width, height] of id === '005'
+      for (const [view, width, height] of id === '007'
         ? [
-            ['front', 7.5, 8],
-            ['side', 6.7, 8],
-            ['top', 7.5, 6.7],
+            ['front', 72.2, 15],
+            ['side', 24.4, 19],
+            ['top', 72.2, 24.4],
+            ['portal', 10.8, 14],
           ]
-        : [
-            ['front', 61, 19],
-            ['side', 34, 19],
-            ['top', 61, 34],
-          ]) {
+        : id === '005'
+          ? [
+              ['front', 7.5, 8],
+              ['side', 6.7, 8],
+              ['top', 7.5, 6.7],
+            ]
+          : [
+              ['front', 61, 19],
+              ['side', 34, 19],
+              ['top', 61, 34],
+            ]) {
         const pose = cameraPose(view, ratio, id)
         assert.ok(pose.span > width && pose.span / ratio > height)
       }

@@ -31,6 +31,13 @@ export function cameraPose(name, ratio, id = '001') {
       side: [90, 7, 10.4, 10.4, 3.6],
       top: [0, 89.99, 10, 10, 0],
     },
+    '007': {
+      home: phone ? [16, 45, 117, 85, 1.7] : [28, 32, 125, 79, 1.8],
+      front: [0, 2, 80, 25, 6.46],
+      side: [-90, 4, 34, 25, 6.39],
+      top: [0, 89.99, 81, 40, 0],
+      portal: [0, 2, phone ? 12.7 : 17.5, 17.7, 6.42],
+    },
     campus: {
       home: phone ? [13, 48, 127, 153, 4] : [58, 34, 186, 117, 2.8],
     },
@@ -177,13 +184,13 @@ export function world(canvas, onFrame, onLoss, onReduced) {
       const pond = id === '005'
       const size = both ? 100 : pond ? 22 : 60
       sun.shadow.normalBias = pond ? 0.014 : 0.048
-      const [sx, sz, z] = both
-        ? [95 / 64, 145 / 89.6, -23]
-        : id === '002'
-          ? [89 / 64, 72 / 89.6, 4.5]
-          : pond
-            ? [28 / 64, 30 / 89.6, 0]
-            : [1, 1, 1]
+      const [sx, sz, z] = {
+        '001': [1, 1, 1],
+        '002': [89 / 64, 72 / 89.6, 4.5],
+        '005': [28 / 64, 30 / 89.6, 0],
+        '007': [96 / 64, 68 / 89.6, 3.3],
+        campus: [95 / 64, 145 / 89.6, -23],
+      }[id]
       contact.scale.set(sx, sz, 1)
       contact.position.z = z
       sun.target.position.set(0, 0, both ? -23 : 0)
@@ -286,10 +293,13 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     renderer.render(scene, camera)
     canvas.dataset.quality = quick ? 'motion' : 'full'
     const pins = preview.span.map((plot) => {
-      const library = plot.id === '002'
-      const pavilion = plot.id === '005'
-      const pin = new THREE.Vector3(plot.x, pavilion ? 7.5 : library ? 19 : 22, -plot.y).project(camera)
-      const lift = pavilion ? 0.45 : library ? 9 : width / height < 0.79 ? 14 : 8.2
+      const [peak, lift] = {
+        '001': [22, width / height < 0.79 ? 14 : 8.2],
+        '002': [19, 9],
+        '005': [7.5, 0.45],
+        '007': [13.3, 7.4],
+      }[plot.id]
+      const pin = new THREE.Vector3(plot.x, peak, -plot.y).project(camera)
       const offset = (lift * Math.sin(el) * width) / span
       return { id: plot.id, x: ((pin.x + 1) * width) / 2, y: ((1 - pin.y) * height) / 2 - offset }
     })
@@ -324,7 +334,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     sky.intensity = night ? 1.04 : 1.83
     draw()
   }
-  const minSpan = () => (activeId === '005' ? 3 : 14)
+  const minSpan = () => (activeId === '005' ? 3 : activeId === '007' ? 7.5 : 14)
   function reset(name = 'home') {
     preset = name
     modified = false
