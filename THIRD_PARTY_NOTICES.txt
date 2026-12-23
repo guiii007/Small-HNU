@@ -4,7 +4,7 @@ Reference geography © OpenStreetMap contributors
 https://www.openstreetmap.org/copyright (ODbL 1.0)
 No raster tiles are bundled. Building and garden are artistic models.
 
-Title type subset: Ma Shan Zheng (方寸湖大礼堂老图书馆吹香亭)
+Title type subset: Ma Shan Zheng (方寸湖大礼堂老图书馆吹香亭中国语言文学学院)
 Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
 Source https://github.com/google/fonts/tree/main/ofl/mashanzheng
 SIL Open Font License 1.1. See fonts/OFL.txt.
