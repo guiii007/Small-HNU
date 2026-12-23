@@ -1,4 +1,5 @@
 /** Pack Blender's desktop GLBs for browsers without a platform-specific CLI. */
+import { job } from './assets.mjs'
 import { mkdir, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
@@ -12,16 +13,8 @@ const io = new NodeIO()
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 
 await mkdir('public/models', { recursive: true })
-const options = {
-  '001': ['auditorium', 'garden', 'motion'],
-  '002': ['library', 'court', 'library-motion'],
-  '005': ['pavilion', 'pond', 'pavilion-motion'],
-  '007': ['literature', 'quad', 'literature-motion'],
-  campus: ['precinct', 'precinct-motion'],
-}
-const key = process.argv[2] ?? '001'
-if (!Object.hasOwn(options, key)) throw Error('Choose 001, 002, 005, 007 or campus')
-for (const name of options[key]) {
+const { models } = job(process.argv[2] ?? '001')
+for (const name of models) {
   const source = resolve('build', name + '.glb')
   const target = resolve('public/models', name + '.glb')
   const doc = await io.read(source)

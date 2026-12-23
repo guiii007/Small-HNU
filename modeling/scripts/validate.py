@@ -44,5 +44,6 @@ for basename, pair in [
     ("library", ("Library", "Court")),
     ("pavilion", ("Pavilion", "Pond")),
     ("literature", ("Literature", "Quad")),
+    ("dormitory", ("Dormitory", "Yard")),
 ]:
     check(basename, pair)

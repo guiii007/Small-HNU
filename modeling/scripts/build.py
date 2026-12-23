@@ -20,6 +20,8 @@ from components.pavilion import pavilion
 from components.lotus import pond
 from components.literature import literature
 from components.quad import quad
+from components.dormitory import dormitory
+from components.yard import yard
 
 
 def configure(scene):
@@ -99,7 +101,19 @@ LITERATURE_VIEWS = {
     "island": (28, 32, 134, 1.7, 1.51),
     "plate": (27, 26, 92, 3.15, 1.5),
 }
+DORMITORY_VIEWS = {
+    "front": (0, 0.45, 60.5, 5.51, 3.18),
+    "side": (90, 2.65, 39.5, 5.41, 2.28),
+    "rear": (180, 6, 60.5, 5.53, 2.81),
+    "plan": (0, 90, 65.8, 0, 1.48),
+    "study": (41, 26, 68, 4.24, 1.59),
+    "portal": (0, 1.5, 14, 3.057, 1.56),
+    "balcony": (54, 11, 22.6, 4.8, 1.36),
+    "island": (32, 34, 119, 2.18, 1.51),
+    "plate": (34, 28, 77, 3.44, 1.5),
+}
 ASSETS = {
+    "009": ("dormitory", dormitory, yard, "Yard", DORMITORY_VIEWS),
     "007": ("literature", literature, quad, "Quad", LITERATURE_VIEWS),
     "001": ("auditorium", auditorium, garden, "Garden", VIEWS),
     "002": ("library", library, court, "Court", LIBRARY_VIEWS),
@@ -189,7 +203,11 @@ def build():
         for col in collections.values():
             export_glb(col, args.out)
     if "plate" in args.views and args.building != "005":
-        if args.building == "007":
+        if args.building == "009":
+            backdrop(g, 43, 34)
+            g.part("Forecourt walk")
+            g.block(0, -41.01, -0.148, 5.13, 10.74, 0.066, "d0aa7b")
+        elif args.building == "007":
             backdrop(g, 48, 34)
         else:
             backdrop(g, 45 if args.building == "002" else 34)
@@ -204,6 +222,11 @@ def build():
             collections["Backdrop"].hide_render = view != "plate"
         bpy.context.object.location.z = -2.57 if view in ("plate", "island", "bridge") else -0.015
         pose(scene, view, args.width, views)
+        if args.building == "009" and view in ("front", "rear", "plan"):
+            scene.camera.location.x += 4.35
+        if args.building == "009" and view == "balcony":
+            scene.camera.location.x += 24.4
+            scene.camera.location.y -= 7.5
         if view == "bridge":
             scene.camera.location.y -= 3.65
         if args.building == "005":

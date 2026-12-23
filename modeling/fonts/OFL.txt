@@ -1,4 +1,4 @@
-Noto Serif CJK SC Bold, subset for the seven characters on building 007.
+Noto Serif CJK SC Bold, subsets for architectural inscriptions and signs.
 Source https://github.com/notofonts/noto-cjk
 © 2017-2024 Adobe (http://www.adobe.com/).
 

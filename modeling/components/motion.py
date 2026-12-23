@@ -21,6 +21,10 @@ class MotionStudio(Studio):
     def mesh(self, points, faces, color):
         if self.assembly in ("Grass and fallen leaves", "Bikes"):
             return
-        if self.group in ("Garden", "Court", "Precinct", "Quad") and len(faces) == 1 and len(points) <= 4:
+        if (
+            self.group in ("Garden", "Court", "Precinct", "Quad", "Yard")
+            and len(faces) == 1
+            and len(points) <= 4
+        ):
             return
         super().mesh(points, faces, color)
