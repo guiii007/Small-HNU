@@ -12,7 +12,7 @@
 ## 坐标、方向与高度
 
 - 统一 WGS84，锚点取已核对的外包框近似中点。`frontBearing` 表示从真北顺时针到入口向外方向的度数。Blender 单体 +Z 向上，入口朝局部 −Y。`location.js` 按校园所在纬度取经度每度 98180 米、纬度每度 110830 米，求相对东向和南向偏移并绕礼堂朝向旋转。这是小范围近似，禁止直接混用 GCJ-02。
-- 001 在原点，002 的局部平面坐标约 (−0.514, 54.774) 米，转 180°。若缺任一实测地坪高度暂令相对 z 为 0。Three.js 位置取 (x,z,−y)，旋转绕 Y 轴。005 只有亭心锚点，朝向留空，避免随意挂到两楼底座。没有实测高程、路径规划和 GPS 服务。
+- 001 在原点，002 的局部平面坐标约 (−0.514, 54.774) 米，转 180°。若缺任一实测地坪高度暂令相对 z 为 0。Three.js 位置取 (x,z,−y)，旋转绕 Y 轴。005 只有亭心锚点，朝向留空。007 的锚点与朝向均留空。这两栋仅提供独立场景。没有实测高程、路径规划和 GPS 服务。
 - 联览重用单栋网格，另建 `precinct` 地面，避免庭院重叠。改一面墙通常只需重导该楼和运动模型。若改变位置、足迹或高差，运行 `npm run registry` 后检查 `precinct.py`、`grounds.py` 的步道、台阶、接触阴影和俯视净空，再重做受影响的图块。新增联览成员也须同步更新绘制脚本、两种构图和两种时段的热点。
 
 ## 运行时
@@ -34,10 +34,11 @@ build_hnu --building 001 --views island plate --width 1430 --samples 8
 build_hnu --building 002 --save --export --views east south west study plan --width 1240 --samples 18
 build_hnu --building 002 --views island plate --width 1500 --samples 10
 build_hnu --building 005 --save --export --views plate island bridge front side rear study plan --width 1240 --samples 12
+build_hnu --building 007 --save --export --views plate portal study side front rear plan island --width 1440 --samples 12
 npm run registry
 blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/precinct.py -- --export --views island plan --width 1350 --samples 8
 blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/precinct.py -- --views plate portrait --width 1380 --samples 8
-for id in 001 002 005 campus
+for id in 001 002 005 007 campus
 do
   npm run models -- "$id"
   npm run archive -- "$id"
@@ -47,3 +48,9 @@ npm run thumbs
 ```
 
 新增一栋时先建档和证据卡，保留未知值。复制与本栋接近的组件结构，在建模、验证、压缩、归档、插画、缩略图脚本中分别登记。给独立集合取稳定名字，运动版也须可用名字拆出建筑和底座。选定相机、缩放与平移边界，实测阴影覆盖、标签避让、缩略图、手机构图和拾取。补地点菜单、字体子集与许可说明，扩展单测、布局与交互脚本。最后更新进度和补拍表。
+
+## 007 的屋面和题字
+
+[建模脚本](../modeling/components/literature.py)的 SPAN 是横脊中心距的一半，RUN 是主坡水平进深，CROSS 是端翼坡宽，LENGTH 是端翼前后总长的一半。主坡和端翼内侧相接时，两边共用一条谷线。瓦条在各自的起点和终点之间生成，避免多个实体屋盖直接相穿。若获得新顶视，先改这些边界，再检查翼端、台阶和俯视图。
+
+门廊在单栋介绍里拥有独立机位 portal。仅在 007 启用。题字使用 Noto Serif CJK SC Bold 的七字[子集和许可](../modeling/fonts/OFL.txt)，文字按照片字序轮廓化为三角面，删去临时字体对象后再保存工程。网页直接加载网格。重做子集时用字体工具对 NotoSerifCJK-Bold.ttc 选择简中面并保留“湖南大學第二院”七字。书体仅为示意。插画不显示小字，照片也未用于贴图。
