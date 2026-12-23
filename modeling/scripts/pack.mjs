@@ -16,10 +16,11 @@ const options = {
   '001': ['auditorium', 'garden', 'motion'],
   '002': ['library', 'court', 'library-motion'],
   '005': ['pavilion', 'pond', 'pavilion-motion'],
+  '007': ['literature', 'quad', 'literature-motion'],
   campus: ['precinct', 'precinct-motion'],
 }
 const key = process.argv[2] ?? '001'
-if (!Object.hasOwn(options, key)) throw Error('Choose 001, 002, 005 or campus')
+if (!Object.hasOwn(options, key)) throw Error('Choose 001, 002, 005, 007 or campus')
 for (const name of options[key]) {
   const source = resolve('build', name + '.glb')
   const target = resolve('public/models', name + '.glb')

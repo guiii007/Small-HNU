@@ -18,6 +18,8 @@ from components.library import library
 from components.grounds import court
 from components.pavilion import pavilion
 from components.lotus import pond
+from components.literature import literature
+from components.quad import quad
 
 
 def configure(scene):
@@ -87,7 +89,18 @@ PAVILION_VIEWS = {
     "island": (32, 32, 47, 1.08, 1.42),
     "plate": (29, 25, 17.9, 3.06, 1.5),
 }
+LITERATURE_VIEWS = {
+    "front": (0, 1, 78, 6.5, 3.46),
+    "side": (-90, 5, 34, 6.3, 1.51),
+    "rear": (180, 7, 78, 6, 3.1),
+    "plan": (0, 90, 81, 0, 2.72),
+    "study": (32, 21, 83, 5.4, 1.93),
+    "portal": (0, 4, 22, 5.62, 1.25),
+    "island": (28, 32, 134, 1.7, 1.51),
+    "plate": (27, 26, 92, 3.15, 1.5),
+}
 ASSETS = {
+    "007": ("literature", literature, quad, "Quad", LITERATURE_VIEWS),
     "001": ("auditorium", auditorium, garden, "Garden", VIEWS),
     "002": ("library", library, court, "Court", LIBRARY_VIEWS),
     "005": ("pavilion", pavilion, pond, "Pond", PAVILION_VIEWS),
@@ -176,7 +189,10 @@ def build():
         for col in collections.values():
             export_glb(col, args.out)
     if "plate" in args.views and args.building != "005":
-        backdrop(g, 45 if args.building == "002" else 34)
+        if args.building == "007":
+            backdrop(g, 48, 34)
+        else:
+            backdrop(g, 45 if args.building == "002" else 34)
         collections.update(g.finish())
     bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -0.015))
     mat = bpy.data.materials.new("Study floor")
