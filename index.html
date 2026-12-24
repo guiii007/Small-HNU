@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#254838" />
     <meta
       name="description"
-      content="在方寸之间，漫游湖南大学南校区。走近大礼堂、老图书馆、吹香亭与中国语言文学学院，切换日暮，在三维沙盘里看遍四面。"
+      content="在方寸之间，漫游湖南大学南校区。走近大礼堂、老图书馆、吹香亭、中国语言文学学院与第九寄宿舍，切换日暮，在三维沙盘里看遍四面。"
     />
     <link rel="icon" href="./seal.svg" />
     <title>方寸湖大 · 大礼堂 | Small HNU</title>
-    <script type="module" crossorigin src="./assets/index-D0RWTCkB.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BP0g9aXc.css">
+    <script type="module" crossorigin src="./assets/index-BIdrIIyd.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B3iXhkzH.css">
   </head>
   <body>
     <main id="app" data-mode="art" data-time="day">
@@ -92,9 +92,17 @@
       <button id="closer" hidden><span data-icon="plus"></span>单独看这栋</button>
       <div class="rule">三维看建筑</div>
       <div class="views">
-        <button id="portal" data-view="portal" hidden><span data-icon="plus"></span>看门廊</button>
+        <button id="portal" data-view="portal" hidden>
+          <span data-icon="plus"></span><span>看门廊</span>
+        </button>
+        <button id="balcony" data-view="balcony" hidden>
+          <span data-icon="side"></span><span>看弧台</span>
+        </button>
         <button data-view="front"><span data-icon="temple"></span>看正面</button>
         <button data-view="side"><span data-icon="side"></span>看侧面</button>
+        <button id="rear" data-view="rear" hidden>
+          <span data-icon="side"></span><span>看背面</span>
+        </button>
         <button data-view="top"><span data-icon="layers"></span>看屋顶</button>
       </div>
       <small class="note">建筑参考公开资料和校园实拍复原，局部构件与周边景观为艺术化推测。</small>
@@ -127,6 +135,11 @@
             ><strong>中国语言文学学院</strong><small>第二院的三道拱窗</small></span
           ><span data-icon="right"></span>
         </button>
+        <button data-destination="009">
+          <img alt="" width="98" height="69" /><span
+            ><strong>第九寄宿舍</strong><small>公共管理学院的转角圆窗</small></span
+          ><span data-icon="right"></span>
+        </button>
         <button data-destination="campus">
           <img alt="" width="98" height="69" /><span
             ><strong>两楼同览</strong><small>沿着步道，从礼堂到特藏</small></span
@@ -143,7 +156,7 @@
       <dl>
         <dt><span data-icon="painting"></span>插画漫游</dt>
         <dd>
-          拖动画面，滚轮或双指缩放。点建筑看介绍，点月亮看灯亮起来。用左下角的「选地点」去另一栋楼。
+          拖动画面，滚轮或双指缩放。点建筑看介绍，点月亮看灯亮起来。用左下角的「选地点」去另一栋楼。网页版复制地址就能分享地点、时段和预设视角。
         </dd>
         <dt><span data-icon="box"></span>3D 沙盘</dt>
         <dd>单指或左键拖动旋转，双指或右键拖动平移。点击右侧定位键复位。</dd>
