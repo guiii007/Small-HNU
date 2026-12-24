@@ -26,5 +26,12 @@
     "z": 0,
     "yaw": 95.8,
     "approximate": true
+  },
+  "010": {
+    "x": -124.636,
+    "y": -16.119,
+    "z": 0,
+    "yaw": 97.8,
+    "approximate": true
   }
 }
