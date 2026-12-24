@@ -2,6 +2,7 @@ import record from '../../buildings/007-chinese/asset.json' with { type: 'json' 
 
 export const literature = {
   id: record.id,
+  studies: { portal: '看门廊' },
   name: record.name,
   description:
     '三道拱窗下，四根石柱撑起门廊。抬头从右往左读，山墙上还留着“湖南大學第二院”七个字。沿红砖墙绕到楼后，球场旁的两扇低窗又宽又扁，和正面的长窗很不一样。',

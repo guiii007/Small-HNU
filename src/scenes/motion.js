@@ -1,3 +1,6 @@
+// Blender #354453 after 8-bit linear GLB vertex color quantisation. Keep
+// neighbouring shades in metal grilles and clothing dark on both render paths.
+export const glass = 'vec3(9.0, 15.0, 22.0) / 255.0'
 import * as THREE from 'three'
 
 // The proxy consists of flat-shaded faces. For these faces a single
@@ -27,7 +30,7 @@ export function motionMaterial(dusk, sky, sun) {
         n = (n.z < 0. ? -n : n) * mat3(viewMatrix);
         float lit = max(0., dot(n, direction));
         vec3 pigment = color.rgb;
-        float glass = 1. - step(.009, distance(pigment, vec3(.035,.058,.087)));
+        float glass = 1. - step(.0018, distance(pigment, ${glass}));
         vec3 linear = pigment * (mix(ground, sky, n.y *.5 + .5) + sun * lit);
         linear += dusk * glass * vec3(1.3,.49,.08);
         rgb = clamp(1.055 * pow(max(linear,vec3(0.)), vec3(1.0/2.4)) - .055, 0., 1.);

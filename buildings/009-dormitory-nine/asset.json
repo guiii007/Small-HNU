@@ -12,11 +12,11 @@
   "frontBearing": 176.5,
   "heightDatum": null,
   "reference": "references/buildings/dormitory-nine/README.md",
-  "state": "外观与插画已归档",
+  "state": "单栋可交互",
   "model": "两层灰砖长墙、双天井、双狮门厅、弧台和端门",
   "artReview": "已查七机位和昼暮横竖构图，修复墙角重面",
   "next": "内院墙窗、屋面交接及端部进深",
-  "integration": "位置与朝向已登记，单栋待接入",
+  "integration": "已登记位置和朝向，独立插画与三维",
   "files": {
     "模型源文件": "modeling/blender/dormitory.blend",
     "建筑": "modeling/components/dormitory.py",
@@ -30,6 +30,15 @@
     "绘制底图": "renders/009-dormitory-nine/plate.png",
     "插画原稿": "modeling/art/009-dormitory-nine"
   },
-  "models": {},
-  "plates": {}
+  "models": {
+    "building": "models/dormitory.glb",
+    "garden": "models/yard.glb",
+    "motion": "models/dormitory-motion.glb"
+  },
+  "plates": {
+    "day": "assets/dormitory-day.webp",
+    "day-tall": "assets/dormitory-day-tall.webp",
+    "dusk": "assets/dormitory-dusk.webp",
+    "dusk-tall": "assets/dormitory-dusk-tall.webp"
+  }
 }

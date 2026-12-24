@@ -35,10 +35,11 @@ build_hnu --building 002 --save --export --views east south west study plan --wi
 build_hnu --building 002 --views island plate --width 1500 --samples 10
 build_hnu --building 005 --save --export --views plate island bridge front side rear study plan --width 1240 --samples 12
 build_hnu --building 007 --save --export --views plate portal study side front rear plan island --width 1440 --samples 12
+build_hnu --building 009 --save --export --views plate portal balcony side front rear study plan island --width 1440 --samples 14
 npm run registry
 blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/precinct.py -- --export --views island plan --width 1350 --samples 8
 blender -b --factory-startup --python-exit-code 1 -P modeling/scripts/precinct.py -- --views plate portrait --width 1380 --samples 8
-for id in 001 002 005 007 campus
+for id in 001 002 005 007 009 campus
 do
   npm run models -- "$id"
   npm run archive -- "$id"
@@ -47,10 +48,19 @@ done
 npm run thumbs
 ```
 
-新增一栋时先建档和证据卡，保留未知值。复制与本栋接近的组件结构，在建模、验证、压缩、归档、插画、缩略图脚本中分别登记。给独立集合取稳定名字，运动版也须可用名字拆出建筑和底座。选定相机、缩放与平移边界，实测阴影覆盖、标签避让、缩略图、手机构图和拾取。补地点菜单、字体子集与许可说明，扩展单测、布局与交互脚本。最后更新进度和补拍表。
+新增一栋时先建档和证据卡，保留未知值。复制与本栋接近的组件结构，在建模、验证脚本中登记。在 [assets.mjs](../modeling/scripts/assets.mjs) 统一配置压缩、归档、插画与缩略图的文件名。给独立集合取稳定名字，运动版也须可用名字拆出建筑和底座。选定相机、缩放与平移边界，实测阴影覆盖、标签避让、缩略图、手机构图和拾取。补地点菜单、字体子集与许可说明，扩展单测、布局与交互脚本。最后更新进度和补拍表。
 
 ## 007 的屋面和题字
 
 [建模脚本](../modeling/components/literature.py)的 SPAN 是横脊中心距的一半，RUN 是主坡水平进深，CROSS 是端翼坡宽，LENGTH 是端翼前后总长的一半。主坡和端翼内侧相接时，两边共用一条谷线。瓦条在各自的起点和终点之间生成，避免多个实体屋盖直接相穿。若获得新顶视，先改这些边界，再检查翼端、台阶和俯视图。
 
-门廊在单栋介绍里拥有独立机位 portal。仅在 007 启用。题字使用 Noto Serif CJK SC Bold 的七字[子集和许可](../modeling/fonts/OFL.txt)，文字按照片字序轮廓化为三角面，删去临时字体对象后再保存工程。网页直接加载网格。重做子集时用字体工具对 NotoSerifCJK-Bold.ttc 选择简中面并保留“湖南大學第二院”七字。书体仅为示意。插画不显示小字，照片也未用于贴图。
+门廊在单栋介绍里拥有独立机位 portal。与 009 门厅共用视角名，各自控制目标和跨度。题字使用 Noto Serif CJK SC Bold 的七字[子集和许可](../modeling/fonts/OFL.txt)，文字按照片字序轮廓化为三角面，删去临时字体对象后再保存工程。网页直接加载网格。重做子集时用字体工具对 NotoSerifCJK-Bold.ttc 选择简中面并保留“湖南大學第二院”七字。书体仅为示意。插画不显示小字，照片也未用于贴图。
+
+
+## 009 的回廊、机位和接缝
+
+[墙线](../modeling/components/dormitory.py)采用局部米级坐标。RIM 表示逆时针外圈，COURTS 表示顺时针天井，均使用正交边。[屋面组件](../modeling/components/hipped.py)先外放出檐，再以到最近有限墙段的切比雪夫距离乘坡度求高。各小格内分割平面，用共线边的区间求交配对正脊、斜脊和谷线。瓦垄在分坡线处结束。用于近似等坡硬折面，不能直接套在礼堂的曲檐。用 `python -m unittest discover -s tests` 检查投影面积、冠部高度、瓦行端点与内院开口。外挑量改变时检查天井是否仍然开放。
+
+[门窗组件](../modeling/components/masonry.py)在矩形墙上实际留窗洞，在直角外转角省去与相邻墙重合的端面。圆窗以径向填充接回方洞。题字使用建模字体子集 signs.otf，正文和字序在脚本里，保存前删除字体对象。夜间自发光按网页 GLB 线性顶点色量化后的 (9, 15, 22) 识别，动态与静止保持一致。
+
+[地址片段](../src/data/routes.js)记录地点、预设视角与可选暮色。例如 `#009/portal`、`#009/balcony/dusk`、`#007/3d`。链接只解析登记的编号和机位，不接受外部模型路径。不支持 WebGL 时保留对应地点插画。模型机位参数后两项可单独指定 Three.js 的目标 X、Z，近景绕选定构件旋转。导出单栋请在提交后运行 `npm run bundle -- 009`，打包脚本只从 HEAD 列出明确的单栋文件和可复用组件。

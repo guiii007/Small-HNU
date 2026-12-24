@@ -43,7 +43,7 @@ test('Both models use a consistent right handed frame and have a clear gap', asy
   assert.equal(place(origin, { ...origin, heightDatum: 3.4 }).z, 1.4)
 })
 
-for (const id of ['002', '005', '007', 'campus']) {
+for (const id of ['002', '005', '007', '009', 'campus']) {
   for (const [part, url] of Object.entries(places[id].assets)) {
     test(id + ' ' + part + ' has colored geometry and the required groups', async (t) => {
       const scene = await decode(url)
@@ -62,6 +62,32 @@ for (const id of ['002', '005', '007', 'campus']) {
           id === 'campus' ? ['Precinct'] : [places[id].ground, places[id].mesh].sort(),
         )
         assert.ok(faces > 10000 && faces < 60000 && (await stat('public/' + url)).size < 900000)
+      } else if (id === '009') {
+        if (part === 'building') {
+          assert.equal(scene.children.length, 30)
+          assert.ok(faces > 100000 && faces < 118000)
+          assert.ok(
+            Math.abs(size.x - 54.785) < 0.08 &&
+              Math.abs(size.y - 11.726) < 0.08 &&
+              Math.abs(size.z - 37.122) < 0.08,
+          )
+          assert.ok((await stat('modeling/blender/dormitory.blend')).size > 1000000)
+          for (const name of [
+            'White_roundels',
+            'Quadrant_balconies',
+            'Carved_guardians',
+            'Brick_voussoirs',
+            'Banded_entrance_columns',
+            'Court_flagstones',
+          ]) {
+            assert.ok(scene.getObjectByName(name))
+          }
+          const arcs = new Box3().setFromObject(scene.getObjectByName('Quadrant_balconies'), true)
+          assert.ok(arcs.min.x > 22 && arcs.min.y > 4 && arcs.min.z < -9 && arcs.max.z > 9)
+        } else {
+          assert.ok(faces > 100000 && faces < 146000 && size.x > 86 && size.z > 68)
+          assert.ok(scene.getObjectByName('College_marker'))
+        }
       } else if (id === '007') {
         assert.equal(scene.children.length, 19)
         if (part === 'building') {
@@ -121,7 +147,7 @@ for (const id of ['002', '005', '007', 'campus']) {
     })
   }
 }
-for (const id of ['002', '005', '007'])
+for (const id of ['002', '005', '007', '009'])
   test(id + ' compositions and study presets fit the viewport', async () => {
     const site = places[id]
     for (const [name, file] of Object.entries(site.images)) {
@@ -150,24 +176,33 @@ for (const id of ['002', '005', '007'])
         assert.ok(x + u * initial > 0 && x + u * initial < w)
         assert.ok(y + v * initial > 0 && y + v * initial < h)
       }
-      for (const [view, width, height] of id === '007'
+      for (const [view, width, height] of id === '009'
         ? [
-            ['front', 72.2, 15],
-            ['side', 24.4, 19],
-            ['top', 72.2, 24.4],
-            ['portal', 10.8, 14],
+            ['front', 55, 14],
+            ['side', 37.2, 15],
+            ['rear', 55, 16],
+            ['top', 55, 38],
+            ['portal', 8.1, 7],
+            ['balcony', 16.8, 12],
           ]
-        : id === '005'
+        : id === '007'
           ? [
-              ['front', 7.5, 8],
-              ['side', 6.7, 8],
-              ['top', 7.5, 6.7],
+              ['front', 72.2, 15],
+              ['side', 24.4, 19],
+              ['top', 72.2, 24.4],
+              ['portal', 10.8, 14],
             ]
-          : [
-              ['front', 61, 19],
-              ['side', 34, 19],
-              ['top', 61, 34],
-            ]) {
+          : id === '005'
+            ? [
+                ['front', 7.5, 8],
+                ['side', 6.7, 8],
+                ['top', 7.5, 6.7],
+              ]
+            : [
+                ['front', 61, 19],
+                ['side', 34, 19],
+                ['top', 61, 34],
+              ]) {
         const pose = cameraPose(view, ratio, id)
         assert.ok(pose.span > width && pose.span / ratio > height)
       }

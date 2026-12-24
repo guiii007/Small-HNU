@@ -51,7 +51,10 @@ try {
     waitUntil: 'networkidle',
   })
   assert.equal(loads.filter((u) => u.endsWith('.webp')).length, 1, 'initial download is a single image')
-  const sites = ['campus', '007', '005', '002', '001']
+  const sites = (
+    await page.locator('[data-destination]').evaluateAll((els) => els.map((el) => el.dataset.destination))
+  ).reverse()
+  assert.equal(sites.at(-1), '001')
   for (const site of sites) {
     await page.click('#places')
     await page.click('[data-destination="' + site + '"]')

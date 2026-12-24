@@ -1,3 +1,4 @@
+import { addressFor, destinationFor } from './data/routes.js'
 import { icon } from './icons.js'
 import { gestures } from './controls/gestures.js'
 import { places } from './data/places.js'
@@ -22,6 +23,16 @@ let world,
   timer,
   request = 0
 let night = false
+let studyView = null
+
+function remember(view = studyView) {
+  studyView = view
+  // The self-contained local file also works on restricted file: and about: origins.
+  if (!['https:', 'http:'].includes(location.protocol)) return
+  const hash = addressFor(destination, night, view)
+  if (hash === location.hash || (hash === '#001' && !location.hash)) return
+  history.replaceState(null, '', hash)
+}
 
 function message(text, duration = 3400) {
   clearTimeout(timer)
@@ -82,9 +93,11 @@ function position(el, id, x, y, hide, occupied) {
 function frameFor(mode) {
   return (pins, atMax, atMin, view) => {
     if (app.dataset.mode !== mode) return
+    if (mode === 'model' && studyView !== view) remember(view)
     byId('plus').disabled = atMax
     byId('minus').disabled = atMin
     const study = Boolean(view && view !== 'home')
+    if (app.hasAttribute('data-study') !== study) app.toggleAttribute('data-study', study)
     reserved ??= [...app.querySelectorAll('.brand,.tools,footer,#places,.modes,.camera')].map((el) =>
       el.getBoundingClientRect(),
     )
@@ -132,6 +145,7 @@ function showArt(key = destination) {
   message('')
   art.select(key)
   switchTo('art', key)
+  remember(null)
 }
 
 async function showModel(key = destination, view = 'home') {
@@ -161,6 +175,7 @@ async function showModel(key = destination, view = 'home') {
     switchTo('model', key)
     world.lighting(night)
     world.reset(view)
+    remember(view)
     message(
       view === 'home'
         ? key === 'campus'
@@ -179,13 +194,20 @@ async function showModel(key = destination, view = 'home') {
 function openStory(id) {
   story = typeof id === 'string' ? id : destination === 'campus' ? '001' : destination
   const item = places[story]
-  byId('portal').hidden = story !== '007'
+  const options = item.studies ?? {}
+  for (const button of details.querySelectorAll('button[id][data-view]')) {
+    const label = options[button.dataset.view]
+    button.hidden = !label
+    if (label) button.lastElementChild.textContent = label
+  }
+  details.classList.toggle('more-views', Boolean(item.studies))
   details.dataset.site = story
   byId('detail-title').textContent = item.name
   byId('detail-no').textContent = story
   byId('description').textContent = item.description
   byId('closer').hidden = destination !== 'campus'
   details.showModal()
+  details.scrollTop = 0
 }
 function visit(id) {
   if (active === world) showModel(id)
@@ -207,12 +229,17 @@ byId('places').onclick = () => {
     }
   }
   menu.showModal()
+  menu.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
 }
-function changeTime() {
-  night = !night
+function setTime(value) {
+  night = value
   app.dataset.time = night ? 'dusk' : 'day'
   icon(byId('time'), night ? 'sun' : 'moon')
   byId('time').setAttribute('aria-label', night ? '切换至白天' : '切换至暮色')
+}
+function changeTime() {
+  setTime(!night)
+  remember()
   if (active === art) art.load()
   else world.lighting(night)
   breeze(active === art, night)
@@ -260,4 +287,18 @@ function resize() {
 }
 window.addEventListener('resize', resize)
 document.fonts.ready.then(resize)
-switchTo('art', '001')
+function followAddress() {
+  const route = destinationFor(location.hash)
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
+  setTime(route.night)
+  // The illustration is the fallback if a direct camera link has no WebGL.
+  request++
+  message('')
+  art.select(route.id)
+  switchTo('art', route.id)
+  studyView = null
+  if (route.view) showModel(route.id, route.view)
+  else remember(null)
+}
+window.addEventListener('hashchange', followAddress)
+followAddress()

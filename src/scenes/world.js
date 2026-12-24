@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { shadow } from './shadow.js'
-import { motionMaterial } from './motion.js'
+import { glass, motionMaterial } from './motion.js'
 import { combined, places } from '../data/places.js'
 import { clamp } from '../controls/map.js'
 
@@ -38,12 +38,21 @@ export function cameraPose(name, ratio, id = '001') {
       top: [0, 89.99, 81, 40, 0],
       portal: [0, 2, phone ? 12.7 : 17.5, 17.7, 6.42],
     },
+    '009': {
+      home: phone ? [25, 44, 111, 88, 1.6] : [34, 32, 113, 75, 1.7],
+      front: [0, 2.8, 63, 22, 5.6, 4.35],
+      side: [90, 4, 41, 21, 5.5],
+      rear: [180, 5.5, 63, 23, 5.6, 4.35],
+      top: [0, 89.99, 67, 45, 0, 4.35],
+      portal: [0, 2.3, phone ? 10.7 : 14, 10.28, phone ? 3.93 : 3.52, 0, 17.5],
+      balcony: [54, 11, phone ? 17.26 : 22.6, 15.3, 4.87, 24.4, 7.5],
+    },
     campus: {
       home: phone ? [13, 48, 127, 153, 4] : [58, 34, 186, 117, 2.8],
     },
   }[id]
-  const [az, el, width, height, y] = presets[name]
-  return { az: radians(az), el: radians(el), span: Math.max(width, height * ratio), y }
+  const [az, el, width, height, y, x = 0, z = id === 'campus' ? -23 : 0] = presets[name]
+  return { az: radians(az), el: radians(el), span: Math.max(width, height * ratio), y, x, z }
 }
 
 function material(source, dusk) {
@@ -66,7 +75,7 @@ function material(source, dusk) {
        float lit = ${
          lamps
            ? 'step(0.84,vColor.g) * step(0.92,vColor.r)'
-           : '1.0 - step(0.009, distance(vColor.rgb, vec3(0.035,0.058,0.087)))'
+           : `1.0 - step(0.0018, distance(vColor.rgb, ${glass}))`
        };
        totalEmissiveRadiance += dusk * lit * vec3(1.3,0.49,0.08);`,
       )
@@ -189,6 +198,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
         '002': [89 / 64, 72 / 89.6, 4.5],
         '005': [28 / 64, 30 / 89.6, 0],
         '007': [96 / 64, 68 / 89.6, 3.3],
+        '009': [86 / 64, 68 / 89.6, 1.86],
         campus: [95 / 64, 145 / 89.6, -23],
       }[id]
       contact.scale.set(sx, sz, 1)
@@ -298,6 +308,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
         '002': [19, 9],
         '005': [7.5, 0.45],
         '007': [13.3, 7.4],
+        '009': [11.6, 13.9],
       }[plot.id]
       const pin = new THREE.Vector3(plot.x, peak, -plot.y).project(camera)
       const offset = (lift * Math.sin(el) * width) / span
@@ -334,7 +345,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     sky.intensity = night ? 1.04 : 1.83
     draw()
   }
-  const minSpan = () => (activeId === '005' ? 3 : activeId === '007' ? 7.5 : 14)
+  const minSpan = () => ({ '005': 3, '007': 7.5, '009': 5.25 })[activeId] ?? 14
   function reset(name = 'home') {
     preset = name
     modified = false
@@ -342,7 +353,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     az = pose.az
     el = pose.el
     span = pose.span
-    target.set(0, pose.y, activeId === 'campus' ? -23 : 0)
+    target.set(pose.x, pose.y, pose.z)
     clearTimeout(settle)
     moving = false
     contact.visible = preset === 'home'

@@ -21,7 +21,8 @@
     "registry": "node scripts/registry.mjs",
     "photos": "node scripts/photos.mjs",
     "photos:remote": "node scripts/photos.mjs --remote",
-    "test:layout": "node tests/layout.mjs"
+    "test:layout": "node tests/layout.mjs",
+    "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

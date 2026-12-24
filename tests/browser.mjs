@@ -48,6 +48,15 @@ const shots = new Set([
   'literature-3d',
   'literature-portal',
   'literature-portal-phone',
+  'dormitory',
+  'dormitory-dusk',
+  'dormitory-phone',
+  'dormitory-phone-dusk',
+  'dormitory-portal',
+  'dormitory-balcony',
+  'dormitory-3d',
+  'dormitory-portal-phone',
+  'dormitory-balcony-phone',
 ])
 await mkdir('test-results', { recursive: true })
 if (save) await mkdir('renders/web', { recursive: true })
@@ -481,6 +490,75 @@ try {
   assert.equal(await $('#portal').isVisible(), false)
   await click('#details .close')
   console.log('PASS college art, phone plaque, courtyard, 3D pick, close-up and return')
+  await click('#art')
+  await choose('009')
+  await painted('day', '009')
+  const dorm = await capture('dormitory')
+  await click('#time')
+  await painted('dusk', '009')
+  assert.ok(compare(dorm, await capture('dormitory-dusk')) > 20)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await painted('dusk-tall', '009')
+  await capture('dormitory-phone-dusk')
+  await click('#time')
+  await painted('day-tall', '009')
+  await capture('dormitory-phone')
+  await tapPainting(528, 739)
+  await story('009')
+  assert.match(await $('#description').innerText(), /公共管理学院/)
+  await capture('dormitory-info')
+  await click('#balcony')
+  await visibleModel('009')
+  await $('#status').waitFor({ state: 'hidden' })
+  const curved = await capture('dormitory-balcony-phone')
+  await page.touchscreen.tap(195, 422)
+  await story('009')
+  await click('#portal')
+  await visibleModel('009')
+  await $('#status').waitFor({ state: 'hidden' })
+  assert.ok(compare(curved, await capture('dormitory-portal-phone')) > 10)
+  if (!offline) assert.equal(new URL(page.url()).hash, '#009/portal')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await visibleModel('009')
+  const portal = await capture('dormitory-portal')
+  await click('#home')
+  await visibleModel('009')
+  assert.ok(compare(portal, await capture('dormitory-3d')) > 10)
+  if (!offline) {
+    assert.equal(new URL(page.url()).hash, '#009/3d')
+    assert.ok(['dormitory.glb', 'dormitory-motion.glb', 'yard.glb'].every((f) => loads.has(f)))
+  }
+  await page.mouse.click(720, 390)
+  await story('009')
+  await click('#balcony')
+  await visibleModel('009')
+  await $('#status').waitFor({ state: 'hidden' })
+  await capture('dormitory-balcony')
+  await drag(740, 455, -97, 53)
+  await visibleModel('009')
+  await page.keyboard.press('Home')
+  await visibleModel('009')
+  await click('#marker')
+  await story('009')
+  await click('#rear')
+  await visibleModel('009')
+  await $('#status').waitFor({ state: 'hidden' })
+  await capture('dormitory-rear')
+  if (!offline) {
+    await page.evaluate(() => {
+      location.hash = '#009/balcony/dusk'
+    })
+    await visibleModel('009')
+    await page.waitForFunction(() => document.querySelector('#app').dataset.time === 'dusk')
+    await $('#status').waitFor({ state: 'hidden' })
+    await capture('dormitory-evening-study')
+    await page.evaluate(() => {
+      location.hash = '#009'
+    })
+    await painted('day', '009')
+    assert.ok((await $('#art').getAttribute('aria-pressed')) === 'true')
+  } else await click('#art')
+  console.log('PASS dormitory art, courtyard picks, centered entrance, balcony and rear cameras')
   if (offline) assert.equal(loads.size, 0)
   assert.deepEqual(errors, [])
   console.log(
