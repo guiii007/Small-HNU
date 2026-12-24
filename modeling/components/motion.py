@@ -22,7 +22,7 @@ class MotionStudio(Studio):
         if self.assembly in ("Grass and fallen leaves", "Bikes"):
             return
         if (
-            self.group in ("Garden", "Court", "Precinct", "Quad", "Yard")
+            self.group in ("Garden", "Court", "Precinct", "Quad", "Yard", "Glen")
             and len(faces) == 1
             and len(points) <= 4
         ):

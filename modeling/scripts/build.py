@@ -22,6 +22,8 @@ from components.literature import literature
 from components.quad import quad
 from components.dormitory import dormitory
 from components.yard import yard
+from components.marxism import marxism
+from components.glen import glen
 
 
 def configure(scene):
@@ -112,7 +114,19 @@ DORMITORY_VIEWS = {
     "island": (32, 34, 119, 2.18, 1.51),
     "plate": (34, 28, 77, 3.44, 1.5),
 }
+MARXISM_VIEWS = {
+    "front": (0, 1, 77, 8.56, 3.46),
+    "side": (90, 3, 36, 8.2, 1.56),
+    "rear": (180, 8, 78, 7.76, 2.91),
+    "plan": (0, 90, 77.5, 0, 2.32),
+    "study": (-33, 24, 87, 6.53, 1.77),
+    "portal": (0, 2, 18.7, 6.42, 1.28),
+    "valley": (137, 29, 39, 10.15, 1.42),
+    "island": (-32, 31, 144, 2.16, 1.53),
+    "plate": (-27, 27, 99, 5.11, 1.5),
+}
 ASSETS = {
+    "010": ("marxism", marxism, glen, "Glen", MARXISM_VIEWS),
     "009": ("dormitory", dormitory, yard, "Yard", DORMITORY_VIEWS),
     "007": ("literature", literature, quad, "Quad", LITERATURE_VIEWS),
     "001": ("auditorium", auditorium, garden, "Garden", VIEWS),
@@ -203,7 +217,11 @@ def build():
         for col in collections.values():
             export_glb(col, args.out)
     if "plate" in args.views and args.building != "005":
-        if args.building == "009":
+        if args.building == "010":
+            backdrop(g, 52, 41)
+            g.part("Extended walk")
+            g.block(0, -42.12, -0.146, 6.99, 7.12, 0.085, "bd8861")
+        elif args.building == "009":
             backdrop(g, 43, 34)
             g.part("Forecourt walk")
             g.block(0, -41.01, -0.148, 5.13, 10.74, 0.066, "d0aa7b")
@@ -227,6 +245,9 @@ def build():
         if args.building == "009" and view == "balcony":
             scene.camera.location.x += 24.4
             scene.camera.location.y -= 7.5
+        if args.building == "010" and view == "valley":
+            scene.camera.location.x += 18.42
+            scene.camera.location.y += 7.04
         if view == "bridge":
             scene.camera.location.y -= 3.65
         if args.building == "005":
