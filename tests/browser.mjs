@@ -57,6 +57,14 @@ const shots = new Set([
   'dormitory-3d',
   'dormitory-portal-phone',
   'dormitory-balcony-phone',
+  'marxism',
+  'marxism-phone',
+  'marxism-dusk',
+  'marxism-phone-dusk',
+  'marxism-3d',
+  'marxism-portal',
+  'marxism-portal-phone',
+  'marxism-valley',
 ])
 await mkdir('test-results', { recursive: true })
 if (save) await mkdir('renders/web', { recursive: true })
@@ -559,6 +567,63 @@ try {
     assert.ok((await $('#art').getAttribute('aria-pressed')) === 'true')
   } else await click('#art')
   console.log('PASS dormitory art, courtyard picks, centered entrance, balcony and rear cameras')
+  await choose('010')
+  await painted('day', '010')
+  const school = await capture('marxism')
+  await click('#time')
+  await painted('dusk', '010')
+  assert.ok(compare(school, await capture('marxism-dusk')) > 20)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await painted('dusk-tall', '010')
+  await capture('marxism-phone-dusk')
+  await click('#time')
+  await painted('day-tall', '010')
+  await capture('marxism-phone')
+  await tapPainting(559, 786)
+  await story('010')
+  assert.match(await $('#description').innerText(), /四根浅色圆柱/)
+  assert.equal(await $('#balcony').isVisible(), false)
+  await click('#portal')
+  await visibleModel('010')
+  await $('#status').waitFor({ state: 'hidden' })
+  await capture('marxism-portal-phone')
+  await pinch()
+  await visibleModel('010')
+  await page.touchscreen.tap(195, 422)
+  await story('010')
+  await click('#portal')
+  await visibleModel('010')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await visibleModel('010')
+  await $('#status').waitFor({ state: 'hidden' })
+  const arches = await capture('marxism-portal')
+  await click('#home')
+  await visibleModel('010')
+  assert.ok(compare(arches, await capture('marxism-3d')) > 10)
+  await page.mouse.click(720, 393)
+  await story('010')
+  await click('#valley')
+  await visibleModel('010')
+  await $('#status').waitFor({ state: 'hidden' })
+  assert.ok(compare(arches, await capture('marxism-valley')) > 10)
+  if (!offline) {
+    assert.equal(new URL(page.url()).hash, '#010/valley')
+    assert.ok(['marxism.glb', 'glen.glb', 'marxism-motion.glb'].every((f) => loads.has(f)))
+  }
+  await drag(766, 424, 98, 36)
+  await visibleModel('010')
+  await page.keyboard.press('Home')
+  await visibleModel('010')
+  await click('#marker')
+  await story('010')
+  await click('#rear')
+  await visibleModel('010')
+  await capture('marxism-rear')
+  await click('#art')
+  await painted('day', '010')
+  console.log(
+    'PASS School of Marxism full and mobile illustrations, porch, rear courtyard and model picks',
+  )
   if (offline) assert.equal(loads.size, 0)
   assert.deepEqual(errors, [])
   console.log(

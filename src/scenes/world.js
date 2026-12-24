@@ -47,6 +47,15 @@ export function cameraPose(name, ratio, id = '001') {
       portal: [0, 2.3, phone ? 10.7 : 14, 10.28, phone ? 3.93 : 3.52, 0, 17.5],
       balcony: [54, 11, phone ? 17.26 : 22.6, 15.3, 4.87, 24.4, 7.5],
     },
+    '010': {
+      home: phone ? [-21, 43, 114, 87, 2.41] : [-27, 30, 124, 80, 3.22],
+      front: [0, 2, 78, 30, 8.77],
+      side: [-90, 4, 37, 29, 8.42],
+      rear: [180, 8.5, 78, 31, 8.42],
+      top: [0, 89.99, 78, 47, 0],
+      portal: [0, 3, phone ? 15.8 : 19, 16.65, phone ? 6.42 : 5.39, 0, 12.45],
+      valley: [137, 29, phone ? 29.9 : 39, 29, 9.6, 18.42, -7.04],
+    },
     campus: {
       home: phone ? [13, 48, 127, 153, 4] : [58, 34, 186, 117, 2.8],
     },
@@ -199,6 +208,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
         '005': [28 / 64, 30 / 89.6, 0],
         '007': [96 / 64, 68 / 89.6, 3.3],
         '009': [86 / 64, 68 / 89.6, 1.86],
+        '010': [96 / 64, 78 / 89.6, 4],
         campus: [95 / 64, 145 / 89.6, -23],
       }[id]
       contact.scale.set(sx, sz, 1)
@@ -309,6 +319,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
         '005': [7.5, 0.45],
         '007': [13.3, 7.4],
         '009': [11.6, 13.9],
+        '010': [18.02, 11.2],
       }[plot.id]
       const pin = new THREE.Vector3(plot.x, peak, -plot.y).project(camera)
       const offset = (lift * Math.sin(el) * width) / span
@@ -345,7 +356,7 @@ export function world(canvas, onFrame, onLoss, onReduced) {
     sky.intensity = night ? 1.04 : 1.83
     draw()
   }
-  const minSpan = () => ({ '005': 3, '007': 7.5, '009': 5.25 })[activeId] ?? 14
+  const minSpan = () => ({ '005': 3, '007': 7.5, '009': 5.25, '010': 6.6 })[activeId] ?? 14
   function reset(name = 'home') {
     preset = name
     modified = false

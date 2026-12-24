@@ -43,7 +43,7 @@ test('Both models use a consistent right handed frame and have a clear gap', asy
   assert.equal(place(origin, { ...origin, heightDatum: 3.4 }).z, 1.4)
 })
 
-for (const id of ['002', '005', '007', '009', 'campus']) {
+for (const id of ['002', '005', '007', '009', '010', 'campus']) {
   for (const [part, url] of Object.entries(places[id].assets)) {
     test(id + ' ' + part + ' has colored geometry and the required groups', async (t) => {
       const scene = await decode(url)
@@ -62,6 +62,35 @@ for (const id of ['002', '005', '007', '009', 'campus']) {
           id === 'campus' ? ['Precinct'] : [places[id].ground, places[id].mesh].sort(),
         )
         assert.ok(faces > 10000 && faces < 60000 && (await stat('public/' + url)).size < 900000)
+      } else if (id === '010') {
+        if (part === 'building') {
+          assert.equal(scene.children.length, 37)
+          assert.ok(faces > 290000 && faces < 320000)
+          assert.ok(
+            Math.abs(size.x - 68.876) < 0.08 &&
+              Math.abs(size.y - 18.178) < 0.08 &&
+              Math.abs(size.z - 30.407) < 0.08,
+          )
+          assert.ok((await stat('modeling/blender/marxism.blend')).size > 1000000)
+          for (const name of [
+            'Porch_supports',
+            'Stone_volutes',
+            'Blue_diamond_frieze',
+            'Upper_stone_railing',
+            'Lower_stone_railing',
+            'Roof_valleys',
+            'Cantilever_and_ribs',
+            'Vermilion_louvres',
+          ])
+            assert.ok(scene.getObjectByName(name))
+          const strips = new Box3().setFromObject(scene.getObjectByName('Upper_ribbon_glazing'), true)
+          assert.ok(strips.max.z < -4 && strips.min.y > 10 && strips.max.x > 9)
+        } else {
+          assert.ok(faces > 145000 && faces < 168000 && size.x > 96 && size.z > 78)
+          assert.ok(scene.getObjectByName('Diamond_railings'))
+          const water = new Box3().setFromObject(scene.getObjectByName('Pond_edge'), true)
+          assert.ok(water.max.x < -35 && water.min.z < -11 && water.max.z > 31)
+        }
       } else if (id === '009') {
         if (part === 'building') {
           assert.equal(scene.children.length, 30)
@@ -147,7 +176,42 @@ for (const id of ['002', '005', '007', '009', 'campus']) {
     })
   }
 }
-for (const id of ['002', '005', '007', '009'])
+// Minimum unobstructed spans in local metres, derived from the rendered silhouettes.
+const minimumFrames = {
+  '002': [
+    ['front', 61, 19],
+    ['side', 34, 19],
+    ['top', 61, 34],
+  ],
+  '005': [
+    ['front', 7.5, 8],
+    ['side', 6.7, 8],
+    ['top', 7.5, 6.7],
+  ],
+  '007': [
+    ['front', 72.2, 15],
+    ['side', 24.4, 19],
+    ['top', 72.2, 24.4],
+    ['portal', 10.8, 14],
+  ],
+  '009': [
+    ['front', 55, 14],
+    ['side', 37.2, 15],
+    ['rear', 55, 16],
+    ['top', 55, 38],
+    ['portal', 8.1, 7],
+    ['balcony', 16.8, 12],
+  ],
+  '010': [
+    ['front', 69, 22],
+    ['side', 30.5, 22],
+    ['rear', 69, 23],
+    ['top', 69, 30.5],
+    ['portal', 12.2, 13],
+    ['valley', 26, 21],
+  ],
+}
+for (const id of Object.keys(minimumFrames))
   test(id + ' compositions and study presets fit the viewport', async () => {
     const site = places[id]
     for (const [name, file] of Object.entries(site.images)) {
@@ -176,33 +240,7 @@ for (const id of ['002', '005', '007', '009'])
         assert.ok(x + u * initial > 0 && x + u * initial < w)
         assert.ok(y + v * initial > 0 && y + v * initial < h)
       }
-      for (const [view, width, height] of id === '009'
-        ? [
-            ['front', 55, 14],
-            ['side', 37.2, 15],
-            ['rear', 55, 16],
-            ['top', 55, 38],
-            ['portal', 8.1, 7],
-            ['balcony', 16.8, 12],
-          ]
-        : id === '007'
-          ? [
-              ['front', 72.2, 15],
-              ['side', 24.4, 19],
-              ['top', 72.2, 24.4],
-              ['portal', 10.8, 14],
-            ]
-          : id === '005'
-            ? [
-                ['front', 7.5, 8],
-                ['side', 6.7, 8],
-                ['top', 7.5, 6.7],
-              ]
-            : [
-                ['front', 61, 19],
-                ['side', 34, 19],
-                ['top', 61, 34],
-              ]) {
+      for (const [view, width, height] of minimumFrames[id]) {
         const pose = cameraPose(view, ratio, id)
         assert.ok(pose.span > width && pose.span / ratio > height)
       }
@@ -254,5 +292,16 @@ test('Joint paintings have separate picks, a neutral lane and all four calibrate
         assert.ok(x + u * s > 0 && x + u * s < w && y + v * s > 0 && y + v * s < h, w + '×' + h)
       }
     }
+  }
+})
+
+test('010 artwork leaves the pond and path outside its clickable perimeter', () => {
+  const { wide, tall } = places['010'].plates
+  for (const [plate, bridge, entrance, lawn] of [
+    [wide, [259, 732], [824, 584], [954, 903]],
+    [tall, [178, 935], [555, 785], [572, 1037]],
+  ]) {
+    for (const [u, v] of [bridge, lawn]) assert.ok(!inside({ x: u, y: v }, plate.footprint))
+    assert.ok(inside({ x: entrance[0], y: entrance[1] }, plate.footprint))
   }
 })

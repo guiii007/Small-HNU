@@ -12,11 +12,11 @@
   "frontBearing": 174.5,
   "heightDatum": null,
   "reference": "references/buildings/marxism/README.md",
-  "state": "已建模，待接入网页",
+  "state": "单栋可交互",
   "model": "红砖三层、四柱券廊、双歇山翼端、两处内凹与后楼带窗",
   "artReview": "已查七机位与昼暮横竖构图，修正两翼檐下穿插",
   "next": "后楼顶、谷线及悬挑净深",
-  "integration": "已登记示意位置和朝向",
+  "integration": "已登记位置和朝向，独立插画与三维",
   "files": {
     "模型源文件": "modeling/blender/marxism.blend",
     "建筑": "modeling/components/marxism.py",
@@ -31,6 +31,15 @@
     "绘制底图": "renders/010-marxism/plate.png",
     "插画原稿": "modeling/art/010-marxism"
   },
-  "models": {},
-  "plates": {}
+  "models": {
+    "building": "models/marxism.glb",
+    "garden": "models/glen.glb",
+    "motion": "models/marxism-motion.glb"
+  },
+  "plates": {
+    "day": "assets/marxism-day.webp",
+    "day-tall": "assets/marxism-day-tall.webp",
+    "dusk": "assets/marxism-dusk.webp",
+    "dusk-tall": "assets/marxism-dusk-tall.webp"
+  }
 }

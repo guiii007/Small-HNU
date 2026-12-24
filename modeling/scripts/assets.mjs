@@ -21,6 +21,7 @@ export const jobs = {
   '005': building('005-chuixiang', 'pavilion', 'pond', [...standard, 'bridge']),
   '007': building('007-chinese', 'literature', 'quad', [...standard, 'portal']),
   '009': building('009-dormitory-nine', 'dormitory', 'yard', [...standard, 'portal', 'balcony']),
+  '010': building('010-marxism', 'marxism', 'glen', [...standard, 'portal', 'valley']),
   campus: {
     prefix: 'precinct-',
     output: 'renders/campus',

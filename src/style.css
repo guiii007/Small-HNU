@@ -798,7 +798,8 @@ dt svg {
   }
 }
 
-#details[data-site='007'] h2 {
+#details[data-site='007'] h2,
+#details[data-site='010'] h2 {
   font-size: clamp(24px, 7.5vw, 35px);
 }
 #details.more-views .views {
@@ -806,12 +807,14 @@ dt svg {
   grid-template-columns: repeat(2, 1fr);
 }
 #portal,
-#balcony {
+#balcony,
+#valley {
   background: #e6ecdf;
   border-color: #87a391;
 }
 @media (max-width: 365px) {
-  .dest-list button[data-destination='007'] strong {
+  .dest-list button[data-destination='007'] strong,
+  .dest-list button[data-destination='010'] strong {
     font-size: 14px;
   }
 }

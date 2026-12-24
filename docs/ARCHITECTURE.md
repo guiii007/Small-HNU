@@ -64,3 +64,10 @@ npm run thumbs
 [门窗组件](../modeling/components/masonry.py)在矩形墙上实际留窗洞，在直角外转角省去与相邻墙重合的端面。圆窗以径向填充接回方洞。题字使用建模字体子集 signs.otf，正文和字序在脚本里，保存前删除字体对象。夜间自发光按网页 GLB 线性顶点色量化后的 (9, 15, 22) 识别，动态与静止保持一致。
 
 [地址片段](../src/data/routes.js)记录地点、预设视角与可选暮色。例如 `#009/portal`、`#009/balcony/dusk`、`#007/3d`。链接只解析登记的编号和机位，不接受外部模型路径。不支持 WebGL 时保留对应地点插画。模型机位参数后两项可单独指定 Three.js 的目标 X、Z，近景绕选定构件旋转。导出单栋请在提交后运行 `npm run bundle -- 009`，打包脚本只从 HEAD 列出明确的单栋文件和可复用组件。
+
+
+## 010 的歇山、门廊与池岸
+
+[`crossroof.py`](../modeling/components/crossroof.py)用同一个坡降参数控制主坡、两翼和四条谷线。在歇山交界处分段求每垄筒瓦的起止范围。搭瓦线跟随离散化后的坡面，水平段合并共线点。若改弯曲度或飞檐高度，重做俯视与后院渲染，再运行 `modeling/scripts/validate.py`。它复开源文件，沿竖直方向探测实际瓦面，若水平支撑的角点高过曲面或余量小于 2.5 厘米会报错。
+
+[`arcade.py`](../modeling/components/arcade.py)在墙面局部坐标生成门厅、拱腹、扇形上亮、石卷纹和栏板。上栏短而浅，下层挑板覆过柱顶。[`glen.py`](../modeling/components/glen.py)按 [G66](../references/campus/maps/README.md) 简化东侧岸线，裁到独立底座的西缘。地形切片不包含 005，不能直接拼底座。动静两版保持相同植被种子和岸线。正式分区需重新计算统一地面。

@@ -1,3 +1,4 @@
+import { marxism, plates as marxismPlates } from './marxism.js'
 import { dormitory, plates as dormitoryPlates } from './dormitory.js'
 import { literature, plates as literaturePlates } from './literature.js'
 import { pavilion, plates as pavilionPlates } from './pavilion.js'
@@ -41,6 +42,13 @@ export const places = {
     mesh: 'Dormitory',
     ground: 'Yard',
     thumbnail: 'preview-dormitory.webp',
+  },
+  '010': {
+    ...marxism,
+    plates: marxismPlates,
+    mesh: 'Marxism',
+    ground: 'Glen',
+    thumbnail: 'preview-marxism.webp',
   },
   campus: {
     id: 'campus',
